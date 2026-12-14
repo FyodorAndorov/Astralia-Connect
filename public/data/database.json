@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastModified": "2026-12-14T14:05:33.639Z",
+  "lastModified": "2026-12-14T14:09:16.452Z",
   "settings": {
     "siteName": "Astralia Connect",
     "tagline": "ศูนย์รวมมอด อัพเดทโปรแกรม สารานุกรม และคลังความรู้ชุมชน",
@@ -75,15 +75,15 @@
       "badgeText": "โฆษณา / โปรโมท",
       "ctaText": "ดูรายละเอียด",
       "targetUrl": "#/hub",
-      "slot": "home-hero-banner",
+      "slot": "sidebar-card",
       "style": "image",
       "imageUrl": "./uploads/ads/image0-mxnccric.webp",
       "active": true,
       "priority": 1,
-      "clicks": 5,
+      "clicks": 8,
       "impressions": 0,
       "createdAt": "2026-12-14T14:01:12.303Z",
-      "updatedAt": "2026-12-14T14:02:48.310Z"
+      "updatedAt": "2026-12-14T14:09:16.452Z"
     }
   ],
   "encyclopediaCategories": [],
