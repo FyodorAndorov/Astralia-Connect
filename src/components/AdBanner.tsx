@@ -90,6 +90,40 @@ export const AdBanner: React.FC<AdBannerProps> = ({ slot, className = '', previe
 
   // 2. Sidebar Compact Promo Card
   if (slot === 'sidebar-card') {
+    if (ad.style === 'image-clean' && ad.imageUrl) {
+      const inner = (
+        <div className={`group relative overflow-hidden rounded-2xl border border-sky-200/80 bg-white shadow-sm transition hover:shadow-lg dark:border-sky-800/70 dark:bg-[#0D1E3B] ${className}`}>
+          <img
+            src={resolveAssetUrl(ad.imageUrl)}
+            alt={ad.title || 'โฆษณา'}
+            className="w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          />
+          {ad.badgeText && (
+            <span className="absolute right-2.5 top-2.5 rounded-full bg-slate-950/70 px-2.5 py-0.5 text-[10px] font-bold text-white backdrop-blur-sm">
+              {ad.badgeText}
+            </span>
+          )}
+        </div>
+      );
+      if (internalRoute) {
+        return <Link to={internalRoute} onClick={handleClick} className="block">{inner}</Link>;
+      }
+      if (ad.targetUrl) {
+        return (
+          <a
+            href={ad.targetUrl}
+            target={ad.targetUrl.startsWith('http') ? '_blank' : undefined}
+            rel="noopener noreferrer"
+            onClick={handleClick}
+            className="block"
+          >
+            {inner}
+          </a>
+        );
+      }
+      return inner;
+    }
+
     const cardBg =
       ad.style === 'royal-gradient'
         ? 'bg-gradient-to-br from-blue-700 via-blue-800 to-slate-900 text-white border-blue-500/30'
@@ -178,6 +212,42 @@ export const AdBanner: React.FC<AdBannerProps> = ({ slot, className = '', previe
   }
 
   // 3. Wide Banner Slots (home-hero-banner, home-mid-leaderboard, article-inline)
+  if (ad.style === 'image-clean' && ad.imageUrl) {
+    const inner = (
+      <div
+        className={`group relative overflow-hidden rounded-2xl border border-sky-200/80 bg-white shadow-md shadow-sky-900/5 transition hover:shadow-xl dark:border-sky-800/70 dark:bg-[#0D1E3B] ${className}`}
+      >
+        <img
+          src={resolveAssetUrl(ad.imageUrl)}
+          alt={ad.title || 'แบนเนอร์โฆษณา'}
+          className="max-h-72 w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.015]"
+        />
+        {ad.badgeText && (
+          <span className="absolute right-3 top-3 rounded-full bg-slate-950/70 px-3 py-0.5 text-[11px] font-bold text-white backdrop-blur-sm">
+            {ad.badgeText}
+          </span>
+        )}
+      </div>
+    );
+    if (internalRoute) {
+      return <Link to={internalRoute} onClick={handleClick} className="block">{inner}</Link>;
+    }
+    if (ad.targetUrl) {
+      return (
+        <a
+          href={ad.targetUrl}
+          target={ad.targetUrl.startsWith('http') ? '_blank' : undefined}
+          rel="noopener noreferrer"
+          onClick={handleClick}
+          className="block"
+        >
+          {inner}
+        </a>
+      );
+    }
+    return inner;
+  }
+
   const wideStyle =
     ad.style === 'royal-gradient'
       ? 'bg-gradient-to-r from-[#0B2356] via-[#1D4ED8] to-[#0EA5E9] text-white border-blue-400/30'

@@ -10,7 +10,6 @@ import {
   ChevronDown,
   Code2,
   Compass,
-  Copy,
   Download,
   FileText,
   Globe,
@@ -25,8 +24,9 @@ import {
   Zap,
 } from 'lucide-react';
 import { AdBanner } from '../components/AdBanner';
+import { MarkdownRenderer } from '../components/MarkdownRenderer';
 import { useApp } from '../context/AppContext';
-import { formatThaiDate } from '../utils/format';
+import { formatThaiDate, resolveAssetUrl } from '../utils/format';
 
 export const HubPage: React.FC = () => {
   const { db, lang, bookmarks, notify } = useApp();
@@ -57,6 +57,11 @@ export const HubPage: React.FC = () => {
   const activeFaqs = useMemo(
     () => db.faqs.filter((f) => f.active).sort((a, b) => a.order - b.order),
     [db.faqs]
+  );
+
+  const activeCustomSections = useMemo(
+    () => (db.customSections || []).filter((s) => s.active),
+    [db.customSections]
   );
 
   const bookmarkedMods = db.mods.filter((m) => bookmarks.mods.includes(m.id));
@@ -95,27 +100,28 @@ export const HubPage: React.FC = () => {
     return `### ${labels[subType]}\n\n- **หัวข้อ/ชื่อผลงาน:** ${subTitle || '-'}\n- **ผู้ส่ง:** ${subAuthor || '-'}\n- **ลิงก์อ้างอิง/ดาวน์โหลด:** ${subUrl || '-'}\n\n#### รายละเอียดเพิ่มเติม\n${subNotes || '-'}\n\n---\nส่งผ่าน Astralia Connect Community Hub`;
   };
 
-  const handleSubmitGitHubIssue = (e: React.FormEvent) => {
+  const handleSubmitContact = (e: React.FormEvent) => {
     e.preventDefault();
     if (!subTitle.trim()) {
       notify('กรุณาระบุหัวข้อหรือชื่อผลงานก่อนส่ง', 'error');
       return;
     }
     const body = buildSubmissionMarkdown();
-    if (db.settings.githubOwner && db.settings.githubRepo) {
-      const issueUrl = `https://github.com/${encodeURIComponent(db.settings.githubOwner)}/${encodeURIComponent(
-        db.settings.githubRepo
-      )}/issues/new?title=${encodeURIComponent(`[${subType.toUpperCase()}] ${subTitle}`)}&body=${encodeURIComponent(
-        body
-      )}`;
-      window.open(issueUrl, '_blank', 'noopener,noreferrer');
-      notify('เปิดหน้าส่งเรื่องบน GitHub Issues เรียบร้อยแล้ว');
-    } else {
-      navigator.clipboard
-        ?.writeText(body)
-        .then(() => notify('คัดลอกข้อความคำร้องแล้ว! นำไปส่งใน Discord หรือ GitHub ของทีมงานได้เลย', 'success'))
-        .catch(() => notify('สร้างแบบฟอร์มคำร้องเรียบร้อยแล้ว', 'info'));
-    }
+    navigator.clipboard
+      ?.writeText(body)
+      .then(() => {
+        if (db.settings.discordUrl) {
+          notify('คัดลอกรายละเอียดคำร้องแล้ว! สามารถวางส่งในห้อง Discord หรืออีเมลทีมงานได้ทันที', 'success');
+        } else if (db.settings.contactEmail) {
+          window.location.href = `mailto:${db.settings.contactEmail}?subject=${encodeURIComponent(
+            `[${subType.toUpperCase()}] ${subTitle}`
+          )}&body=${encodeURIComponent(body)}`;
+          notify('คัดลอกข้อความและเปิดอีเมลสำหรับส่งถึงทีมงานแล้ว', 'success');
+        } else {
+          notify('คัดลอกแบบฟอร์มคำร้องแล้ว!', 'success');
+        }
+      })
+      .catch(() => notify('สร้างแบบฟอร์มคำร้องเรียบร้อยแล้ว', 'info'));
   };
 
   return (
@@ -133,6 +139,49 @@ export const HubPage: React.FC = () => {
           ติดตามประกาศล่าสุด เข้าถึงเครื่องมือนักพัฒนา ตรวจสอบรายการที่บันทึกไว้ เช็กสถานะบริการ และส่งผลงานหรือข้อเสนอแนะถึงทีมงานได้โดยตรง
         </p>
       </div>
+
+      {/* CUSTOM EXTRA SECTIONS (Admin-defined flexible pages/content) */}
+      {activeCustomSections.length > 0 && (
+        <section className="space-y-6">
+          <h2 className="flex items-center gap-2 text-xl font-extrabold text-slate-900 dark:text-white">
+            <Sparkles className="h-5 w-5 text-sky-500" />
+            เนื้อหาและข้อมูลเพิ่มเติม
+          </h2>
+          <div className="space-y-6">
+            {activeCustomSections.map((sec) => (
+              <article
+                key={sec.id}
+                className="overflow-hidden rounded-3xl border border-sky-100 bg-white shadow-xs dark:border-sky-900/70 dark:bg-[#0D1E3B]"
+              >
+                {sec.coverImage && (
+                  <img
+                    src={resolveAssetUrl(sec.coverImage)}
+                    alt={sec.title}
+                    className="max-h-72 w-full object-cover"
+                  />
+                )}
+                <div className="p-6 sm:p-8">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    {sec.badge && (
+                      <span className="rounded-md bg-sky-100 px-2.5 py-0.5 font-bold text-blue-700 dark:bg-sky-900/70 dark:text-sky-300">
+                        {sec.badge}
+                      </span>
+                    )}
+                    <span className="text-slate-400">อัพเดท {formatThaiDate(sec.updatedAt, lang)}</span>
+                  </div>
+                  <h3 className="mt-2 text-xl font-extrabold text-slate-900 dark:text-white">{sec.title}</h3>
+                  {sec.summary && (
+                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{sec.summary}</p>
+                  )}
+                  <div className="mt-4 border-t border-sky-100 pt-4 dark:border-sky-900/60">
+                    <MarkdownRenderer content={sec.content} />
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* 1. ANNOUNCEMENTS */}
       {activeAnnouncements.length > 0 && (
@@ -462,10 +511,10 @@ export const HubPage: React.FC = () => {
               ส่งมอด เสนอบทความ หรือติดต่อโฆษณา
             </h2>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              รองรับการส่งผ่าน GitHub Issues อัตโนมัติ หรือคัดลอกแบบฟอร์มเพื่อส่งให้ผู้ดูแลระบบ
+              สร้างข้อความส่งคำร้องขอเพิ่มมอด แจ้งปัญหา หรือติดต่อลงโฆษณาถึงทีมงานได้ทันที
             </p>
 
-            <form onSubmit={handleSubmitGitHubIssue} className="mt-4 space-y-3.5">
+            <form onSubmit={handleSubmitContact} className="mt-4 space-y-3.5">
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">
                   ประเภทคำร้อง
@@ -511,13 +560,13 @@ export const HubPage: React.FC = () => {
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">
-                    ลิงก์ไฟล์ / GitHub Repo
+                    ลิงก์ไฟล์ / แหล่งอ้างอิง
                   </label>
                   <input
                     type="url"
                     value={subUrl}
                     onChange={(e) => setSubUrl(e.target.value)}
-                    placeholder="https://github.com/..."
+                    placeholder="https://..."
                     className="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2 text-sm text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-sky-800 dark:bg-[#08152C] dark:text-white"
                   />
                 </div>
@@ -536,25 +585,25 @@ export const HubPage: React.FC = () => {
                 />
               </div>
 
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="submit"
                   className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-700 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-sky-500/20 hover:from-sky-600 hover:to-blue-800"
                 >
                   <Send className="h-3.5 w-3.5" />
-                  {db.settings.githubOwner && db.settings.githubRepo ? 'ส่งผ่าน GitHub Issue' : 'สร้างและคัดลอกคำร้อง'}
+                  คัดลอกคำร้องเพื่อส่งทีมงาน
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigator.clipboard?.writeText(buildSubmissionMarkdown());
-                    notify('คัดลอกรูปแบบคำร้องแล้ว', 'info');
-                  }}
-                  className="inline-flex items-center gap-1 rounded-xl border border-sky-200 px-3 py-2.5 text-xs font-bold text-slate-600 hover:border-sky-400 dark:border-sky-800 dark:text-slate-300"
-                  title="คัดลอก Markdown"
-                >
-                  <Copy className="h-3.5 w-3.5" />
-                </button>
+                {db.settings.discordUrl && (
+                  <a
+                    href={db.settings.discordUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs font-bold text-blue-700 hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300"
+                  >
+                    <MessageSquare className="h-3.5 w-3.5" />
+                    เปิด Discord
+                  </a>
+                )}
               </div>
             </form>
           </section>

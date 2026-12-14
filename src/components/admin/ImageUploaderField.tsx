@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Image as ImageIcon, Loader2, Upload, X } from 'lucide-react';
+import { ClipboardPaste, Image as ImageIcon, Loader2, Upload, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { compressImageFile } from '../../utils/crypto';
 import { formatBytes, resolveAssetUrl, slugify } from '../../utils/format';
@@ -11,15 +11,6 @@ interface ImageUploaderFieldProps {
   folder?: string;
 }
 
-const PRESET_IMAGES = [
-  { label: 'Observatory Hero', url: './images/hero-astralia.jpg' },
-  { label: 'Prism UI', url: './images/mod-prism-ui.jpg' },
-  { label: 'Aurora Shaders', url: './images/mod-aurora-shaders.jpg' },
-  { label: 'StarForge Core', url: './images/mod-starforge-core.jpg' },
-  { label: 'Cloud Sync', url: './images/article-cloud-sync.jpg' },
-  { label: 'Promo Banner', url: './images/banner-astralia-promo.jpg' },
-];
-
 export const ImageUploaderField: React.FC<ImageUploaderFieldProps> = ({
   label,
   value,
@@ -29,6 +20,7 @@ export const ImageUploaderField: React.FC<ImageUploaderFieldProps> = ({
   const { db, addPendingUpload, notify } = useApp();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [processing, setProcessing] = useState(false);
+  const [dragging, setDragging] = useState(false);
 
   const handleFile = async (file: File) => {
     if (!file.type.startsWith('image/')) {
@@ -43,7 +35,7 @@ export const ImageUploaderField: React.FC<ImageUploaderFieldProps> = ({
         : compressed.mimeType.includes('webp')
           ? 'webp'
           : 'jpg';
-      const baseName = slugify(file.name.replace(/\.[^.]+$/, ''));
+      const baseName = slugify((file.name || 'image').replace(/\.[^.]+$/, ''));
       const fileName = `${baseName}-${Date.now().toString(36)}.${ext}`;
       const uploadRoot = (db.settings.githubUploadPath || 'public/uploads').replace(/^\/|\/$/g, '');
       const repoPath = `${uploadRoot}/${folder}/${fileName}`;
@@ -58,10 +50,8 @@ export const ImageUploaderField: React.FC<ImageUploaderFieldProps> = ({
         publicRelativeUrl: `./uploads/${folder}/${fileName}`,
       });
 
-      // Use Data URL for immediate crisp local preview (and also works offline/localStorage);
-      // Admin can swap to relative `./uploads/...` path once committed or keep compressed webp!
       onChange(compressed.dataUrl);
-      notify(`บีบอัดและคิวรูปภาพ ${fileName} (${formatBytes(compressed.sizeBytes)}) พร้อมอัพโหลดขึ้น GitHub แล้ว`);
+      notify(`อัพโหลดรูปภาพ ${fileName} (${formatBytes(compressed.sizeBytes)}) เรียบร้อยแล้ว`);
     } catch (err) {
       notify(err instanceof Error ? err.message : 'ไม่สามารถประมวลผลรูปภาพได้', 'error');
     } finally {
@@ -69,12 +59,46 @@ export const ImageUploaderField: React.FC<ImageUploaderFieldProps> = ({
     }
   };
 
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) handleFile(file);
+  };
+
+  const handlePaste = (e: React.ClipboardEvent) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (const item of items) {
+      if (item.type.startsWith('image/')) {
+        const file = item.getAsFile();
+        if (file) {
+          e.preventDefault();
+          handleFile(file);
+          return;
+        }
+      }
+    }
+  };
+
   return (
-    <div className="space-y-2">
+    <div className="space-y-2" onPaste={handlePaste}>
       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">{label}</label>
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={handleDrop}
+        className={`flex flex-col gap-3 rounded-2xl border p-3 transition sm:flex-row ${
+          dragging
+            ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/50'
+            : 'border-sky-200/80 bg-sky-50/30 dark:border-sky-800/80 dark:bg-[#08152C]/70'
+        }`}
+      >
         {/* Thumbnail Preview */}
-        <div className="relative flex h-28 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl border border-sky-200 bg-sky-50/50 sm:w-44 dark:border-sky-800 dark:bg-[#08152C]">
+        <div className="relative flex h-28 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl border border-sky-200 bg-white sm:w-44 dark:border-sky-800 dark:bg-[#0D1E3B]">
           {value ? (
             <>
               <img src={resolveAssetUrl(value)} alt="Preview" className="h-full w-full object-cover" />
@@ -88,18 +112,21 @@ export const ImageUploaderField: React.FC<ImageUploaderFieldProps> = ({
               </button>
             </>
           ) : (
-            <ImageIcon className="h-7 w-7 text-sky-300 dark:text-sky-700" />
+            <div className="flex flex-col items-center gap-1 text-center text-[11px] text-slate-400">
+              <ImageIcon className="h-6 w-6 text-sky-300 dark:text-sky-700" />
+              <span>ลากรูปมาวางที่นี่</span>
+            </div>
           )}
         </div>
 
-        <div className="flex-1 space-y-2">
+        <div className="flex flex-1 flex-col justify-center space-y-2">
           <div className="flex gap-2">
             <input
               type="text"
               value={value}
               onChange={(e) => onChange(e.target.value)}
-              placeholder="วาง URL รูปภาพ หรือกดปุ่มอัพโหลดไฟล์จากเครื่อง..."
-              className="flex-1 rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2 text-xs text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-sky-800 dark:bg-[#08152C] dark:text-white"
+              placeholder="วางลิงก์รูปภาพ URL, กด Ctrl+V วางภาพ หรืออัพโหลดจากเครื่อง..."
+              className="flex-1 rounded-xl border border-sky-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-sky-500 focus:outline-none dark:border-sky-800 dark:bg-[#0D1E3B] dark:text-white"
             />
             <button
               type="button"
@@ -108,7 +135,7 @@ export const ImageUploaderField: React.FC<ImageUploaderFieldProps> = ({
               className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-sky-500 px-3.5 py-2 text-xs font-bold text-white hover:bg-sky-600 disabled:opacity-60"
             >
               {processing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-              อัพโหลดรูป
+              เลือกรูป
             </button>
             <input
               ref={fileInputRef}
@@ -122,24 +149,10 @@ export const ImageUploaderField: React.FC<ImageUploaderFieldProps> = ({
               }}
             />
           </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-semibold text-slate-400">ภาพสำเร็จรูป:</span>
-            {PRESET_IMAGES.map((p) => (
-              <button
-                key={p.url}
-                type="button"
-                onClick={() => onChange(p.url)}
-                className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition ${
-                  value === p.url
-                    ? 'bg-blue-700 text-white dark:bg-sky-500 dark:text-slate-950'
-                    : 'bg-sky-50 text-slate-600 hover:bg-sky-100 dark:bg-sky-950/60 dark:text-slate-300'
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
+          <p className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+            <ClipboardPaste className="h-3.5 w-3.5 shrink-0 text-sky-500" />
+            รองรับลากไฟล์มาวาง, กด Ctrl+V เพื่อวางภาพที่แคปไว้ หรือใส่ URL รูปภาพ (ระบบย่อขนาดให้อัตโนมัติ)
+          </p>
         </div>
       </div>
     </div>

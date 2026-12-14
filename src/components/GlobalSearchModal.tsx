@@ -43,16 +43,32 @@ export const GlobalSearchModal: React.FC = () => {
 
     for (const m of db.mods) {
       if (m.status !== 'published') continue;
-      const hay = `${m.title} ${m.tagline} ${m.category} ${m.tags.join(' ')} ${m.author}`.toLowerCase();
+      const hay = `${m.title} ${m.gameName || ''} ${m.tagline} ${m.category} ${m.tags.join(' ')} ${m.author}`.toLowerCase();
       if (!q || hay.includes(q)) {
         list.push({
           id: `m-${m.id}`,
           type: 'mod',
           typeLabel: 'มอด',
           title: m.title,
-          subtitle: m.tagline,
+          subtitle: m.gameName ? `${m.gameName} · ${m.tagline}` : m.tagline,
           to: `/mods/${m.slug}`,
           badge: m.versions[0] ? `v${m.versions[0].version}` : m.category,
+        });
+      }
+    }
+
+    for (const sec of db.customSections || []) {
+      if (!sec.active) continue;
+      const hay = `${sec.title} ${sec.badge} ${sec.summary} ${sec.content}`.toLowerCase();
+      if (!q || hay.includes(q)) {
+        list.push({
+          id: `sec-${sec.id}`,
+          type: 'resource',
+          typeLabel: sec.badge || 'อื่นๆ',
+          title: sec.title,
+          subtitle: sec.summary,
+          to: '/hub',
+          badge: sec.badge,
         });
       }
     }

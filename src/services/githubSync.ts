@@ -254,6 +254,7 @@ export async function publishToGitHub(
             faqs: cleanDb.faqs,
             statuses: cleanDb.statuses,
             announcements: cleanDb.announcements,
+            customSections: cleanDb.customSections || [],
           },
           null,
           2

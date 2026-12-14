@@ -151,17 +151,26 @@ export const ModDetailPage: React.FC = () => {
           <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-6">
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-lg bg-sky-100 px-3 py-1 text-xs font-bold text-blue-700 dark:bg-sky-900/70 dark:text-sky-300">
-                  {mod.category}
-                </span>
-                {latestVersion && (
-                  <span className="rounded-lg bg-blue-700 px-3 py-1 font-mono text-xs font-bold text-white dark:bg-sky-500 dark:text-slate-950">
+                {mod.gameName && (
+                  <span className="rounded-lg bg-blue-700 px-3 py-1 text-xs font-bold text-white">
+                    {mod.gameName}
+                  </span>
+                )}
+                {mod.category && (
+                  <span className="rounded-lg bg-sky-100 px-3 py-1 text-xs font-bold text-blue-700 dark:bg-sky-900/70 dark:text-sky-300">
+                    {mod.category}
+                  </span>
+                )}
+                {latestVersion?.version && (
+                  <span className="rounded-lg bg-sky-500 px-3 py-1 font-mono text-xs font-bold text-white dark:text-slate-950">
                     v{latestVersion.version}
                   </span>
                 )}
-                <span className="rounded-lg border border-sky-200 px-2.5 py-1 font-mono text-xs text-slate-600 dark:border-sky-800 dark:text-slate-300">
-                  {mod.license}
-                </span>
+                {mod.license && (
+                  <span className="rounded-lg border border-sky-200 px-2.5 py-1 font-mono text-xs text-slate-600 dark:border-sky-800 dark:text-slate-300">
+                    {mod.license}
+                  </span>
+                )}
               </div>
 
               <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white sm:text-3xl">
@@ -312,20 +321,24 @@ export const ModDetailPage: React.FC = () => {
                       ดาวน์โหลด ({formatBytes(ver.fileSizeBytes)})
                     </button>
                   </div>
-                  <p className="mt-2.5 text-sm text-slate-700 dark:text-slate-300">{ver.changelog}</p>
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/90 px-3 py-2 font-mono text-[11px] text-slate-500 dark:bg-[#0D1E3B] dark:text-slate-400">
-                    <span className="truncate">
-                      <strong className="text-slate-700 dark:text-slate-200">SHA-256:</strong> {ver.sha256}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => copyText(ver.sha256, ver.id)}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-md bg-sky-50 px-2 py-1 font-sans text-[11px] font-bold text-blue-700 hover:bg-sky-100 dark:bg-sky-900/60 dark:text-sky-300"
-                    >
-                      {copiedHash === ver.id ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                      {copiedHash === ver.id ? 'คัดลอกแล้ว' : 'คัดลอกแฮช'}
-                    </button>
-                  </div>
+                  {ver.changelog && (
+                    <p className="mt-2.5 text-sm text-slate-700 dark:text-slate-300">{ver.changelog}</p>
+                  )}
+                  {ver.sha256 && (
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/90 px-3 py-2 font-mono text-[11px] text-slate-500 dark:bg-[#0D1E3B] dark:text-slate-400">
+                      <span className="truncate">
+                        <strong className="text-slate-700 dark:text-slate-200">SHA-256:</strong> {ver.sha256}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => copyText(ver.sha256, ver.id)}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-md bg-sky-50 px-2 py-1 font-sans text-[11px] font-bold text-blue-700 hover:bg-sky-100 dark:bg-sky-900/60 dark:text-sky-300"
+                      >
+                        {copiedHash === ver.id ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                        {copiedHash === ver.id ? 'คัดลอกแล้ว' : 'คัดลอกแฮช'}
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -399,7 +412,7 @@ export const ModDetailPage: React.FC = () => {
                 rel="noopener noreferrer"
                 className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50/60 py-2.5 text-xs font-bold text-blue-700 hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300"
               >
-                ซอร์สโค้ดบน GitHub
+                ลิงก์ต้นทาง / ข้อมูลเพิ่มเติม
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             )}

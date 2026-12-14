@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { DEFAULT_DATABASE } from '../data/defaultDatabase';
-import { fetchStaticDatabase } from '../services/githubSync';
+import { fetchStaticDatabase, publishToGitHub, rewriteDatabaseUploadUrls } from '../services/githubSync';
 import {
   clearLocalDatabase,
   loadActivityLog,
@@ -31,6 +31,7 @@ import type {
   ArticleItem,
   CommunityResource,
   CustomAnnouncement,
+  CustomSectionItem,
   DataSectionKey,
   EncyclopediaCategory,
   EncyclopediaEntry,
@@ -71,6 +72,8 @@ interface AppContextValue {
   addPendingUpload: (file: Omit<PendingUploadFile, 'id' | 'addedAt'>) => PendingUploadFile;
   removePendingUpload: (id: string) => void;
   markPublished: (commitMessage?: string) => void;
+  isPublishing: boolean;
+  publishNow: (commitMessage?: string) => Promise<{ ok: boolean; commitUrl?: string }>;
   activityLog: AdminActivityLog[];
   // Bookmarks & Likes (Visitor UX)
   bookmarks: UserBookmarks;
@@ -103,6 +106,8 @@ interface AppContextValue {
   deleteStatus: (id: string) => void;
   upsertAnnouncement: (ann: CustomAnnouncement) => void;
   deleteAnnouncement: (id: string) => void;
+  upsertCustomSection: (sec: CustomSectionItem) => void;
+  deleteCustomSection: (id: string) => void;
   updateSettings: (partial: Partial<SiteSettings>) => void;
   replaceDatabase: (newDb: SiteDatabase, markDirty?: boolean) => void;
   resetToDefaultData: () => void;
@@ -130,6 +135,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [bookmarks, setBookmarks] = useState<UserBookmarks>(() => loadBookmarks());
   const [likes, setLikes] = useState<string[]>(() => loadLikes());
   const [searchOpen, setSearchOpen] = useState(false);
+  const [isPublishing, setIsPublishing] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const notify = useCallback((text: string, type: ToastMessage['type'] = 'success') => {
@@ -330,9 +336,40 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       saveDirtySections([]);
       setPendingUploads([]);
       savePendingUploads([]);
-      pushActivity('publish', 'GitHub Sync', commitMessage || 'เผยแพร่ข้อมูลทั้งหมดขึ้น GitHub');
+      pushActivity('publish', 'เผยแพร่เว็บ', commitMessage || 'เผยแพร่ข้อมูลทั้งหมดขึ้นเว็บจริง');
     },
     [pushActivity]
+  );
+
+  const publishNow = useCallback(
+    async (customMessage?: string): Promise<{ ok: boolean; commitUrl?: string }> => {
+      if (!githubConfig.owner || !githubConfig.repo || !githubConfig.token) {
+        notify('กรุณาเชื่อมต่อ Token ในหน้า "บันทึก & เผยแพร่เว็บ" ก่อนกดเผยแพร่', 'error');
+        return { ok: false };
+      }
+      setIsPublishing(true);
+      try {
+        const msg =
+          customMessage?.trim() ||
+          `chore(content): อัพเดทข้อมูลเว็บไซต์ ${db.settings.siteName}`;
+        const res = await publishToGitHub(githubConfig, db, pendingUploads, msg);
+        // Update local state with clean rewritten relative paths so local preview matches published data
+        if (pendingUploads.length > 0) {
+          const cleanDb = rewriteDatabaseUploadUrls(db, pendingUploads);
+          setDb(cleanDb);
+          saveLocalDatabase(cleanDb);
+        }
+        markPublished(msg);
+        notify(`เผยแพร่ขึ้นเว็บจริงสำเร็จ! (${res.filesCommitted} ไฟล์) หน้าเว็บจะอัพเดทใน ~1 นาที`, 'success');
+        return { ok: true, commitUrl: res.commitUrl };
+      } catch (err) {
+        notify(err instanceof Error ? err.message : 'เผยแพร่ข้อมูลไม่สำเร็จ', 'error');
+        return { ok: false };
+      } finally {
+        setIsPublishing(false);
+      }
+    },
+    [db, githubConfig, markPublished, notify, pendingUploads]
   );
 
   // Visitor Bookmarks & Likes
@@ -699,6 +736,40 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [mutateDb, notify]
   );
 
+  const upsertCustomSection = useCallback(
+    (sec: CustomSectionItem) => {
+      const list = db.customSections || [];
+      const exists = list.some((s) => s.id === sec.id);
+      mutateDb(
+        (prev) => ({
+          ...prev,
+          customSections: exists
+            ? (prev.customSections || []).map((s) => (s.id === sec.id ? sec : s))
+            : [sec, ...(prev.customSections || [])],
+        }),
+        'hub',
+        { action: exists ? 'update' : 'create', sectionLabel: 'เนื้อหาอิสระ', target: sec.title }
+      );
+      notify(exists ? `บันทึก "${sec.title}" แล้ว` : `เพิ่มหัวข้อ "${sec.title}" แล้ว`);
+    },
+    [db.customSections, mutateDb, notify]
+  );
+
+  const deleteCustomSection = useCallback(
+    (id: string) => {
+      mutateDb(
+        (prev) => ({
+          ...prev,
+          customSections: (prev.customSections || []).filter((s) => s.id !== id),
+        }),
+        'hub',
+        { action: 'delete', sectionLabel: 'เนื้อหาอิสระ', target: id }
+      );
+      notify('ลบเนื้อหาเพิ่มเติมแล้ว', 'info');
+    },
+    [mutateDb, notify]
+  );
+
   const updateSettings = useCallback(
     (partial: Partial<SiteSettings>) => {
       mutateDb(
@@ -759,6 +830,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addPendingUpload,
       removePendingUpload,
       markPublished,
+      isPublishing,
+      publishNow,
       activityLog,
       bookmarks,
       toggleBookmark,
@@ -788,6 +861,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       deleteStatus,
       upsertAnnouncement,
       deleteAnnouncement,
+      upsertCustomSection,
+      deleteCustomSection,
       updateSettings,
       replaceDatabase,
       resetToDefaultData,
@@ -816,6 +891,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addPendingUpload,
       removePendingUpload,
       markPublished,
+      isPublishing,
+      publishNow,
       activityLog,
       bookmarks,
       toggleBookmark,
@@ -845,6 +922,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       deleteStatus,
       upsertAnnouncement,
       deleteAnnouncement,
+      upsertCustomSection,
+      deleteCustomSection,
       updateSettings,
       replaceDatabase,
       resetToDefaultData,

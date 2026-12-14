@@ -260,10 +260,11 @@ export const AdminAdsPage: React.FC = () => {
                     onChange={(e) => setEditing({ ...editing, style: e.target.value as AdStyle })}
                     className="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2 text-xs dark:border-sky-800 dark:bg-[#08152C]"
                   >
+                    <option value="image-clean">รูปภาพเต็มใบ (ไม่มีข้อความทับ — เหมาะกับภาพกราฟิก)</option>
+                    <option value="image">รูปภาพพร้อมข้อความทับ + ปุ่มกด</option>
                     <option value="sky-gradient">Sky Blue Gradient (ฟ้า-น้ำเงิน)</option>
                     <option value="royal-gradient">Royal Navy Gradient (น้ำเงินเข้ม)</option>
                     <option value="ice-glass">Ice White Glass (ขาว-ฟ้าใส)</option>
-                    <option value="image">พื้นหลังรูปภาพ (Custom Image)</option>
                   </select>
                 </div>
                 <div>
@@ -333,9 +334,9 @@ export const AdminAdsPage: React.FC = () => {
                 </div>
               </div>
 
-              {editing.style === 'image' && (
+              {(editing.style === 'image' || editing.style === 'image-clean') && (
                 <ImageUploaderField
-                  label="รูปพื้นหลังแบนเนอร์"
+                  label="รูปภาพแบนเนอร์โฆษณา"
                   value={editing.imageUrl || ''}
                   onChange={(url) => setEditing({ ...editing, imageUrl: url })}
                   folder="ads"

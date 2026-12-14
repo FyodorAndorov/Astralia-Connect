@@ -2,8 +2,8 @@ import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  Bookmark,
   BookOpen,
-  CheckCircle2,
   Clock,
   Compass,
   Cpu,
@@ -12,6 +12,7 @@ import {
   Globe,
   Heart,
   Layers,
+  Megaphone,
   Package,
   Plus,
   Search,
@@ -24,12 +25,12 @@ import { useApp } from '../context/AppContext';
 import { formatNumber, formatThaiDate, resolveAssetUrl } from '../utils/format';
 
 export const HomePage: React.FC = () => {
-  const { db, lang, isAdmin, setSearchOpen } = useApp();
+  const { db, lang, isAdmin, bookmarks, setSearchOpen } = useApp();
 
   const publishedMods = useMemo(() => db.mods.filter((m) => m.status === 'published'), [db.mods]);
   const featuredMods = useMemo(() => {
     const feat = publishedMods.filter((m) => m.featured);
-    return (feat.length >= 3 ? feat : publishedMods).slice(0, 3);
+    return (feat.length >= 3 ? feat : publishedMods).slice(0, 6);
   }, [publishedMods]);
 
   const publishedUpdates = useMemo(
@@ -39,8 +40,6 @@ export const HomePage: React.FC = () => {
         .sort((a, b) => b.releaseDate.localeCompare(a.releaseDate)),
     [db.updates]
   );
-
-  const latestUpdate = publishedUpdates.find((u) => u.featured) || publishedUpdates[0];
 
   const publishedWiki = useMemo(
     () => db.encyclopedia.filter((e) => e.status === 'published'),
@@ -55,10 +54,16 @@ export const HomePage: React.FC = () => {
     [db.articles]
   );
 
-  const totalDownloads = useMemo(
-    () => publishedMods.reduce((sum, m) => sum + m.downloads, 0),
-    [publishedMods]
+  const activeExtrasCount = useMemo(
+    () =>
+      (db.customSections || []).filter((s) => s.active).length +
+      db.resources.filter((r) => r.active).length +
+      db.announcements.filter((a) => a.active).length,
+    [db.announcements, db.customSections, db.resources]
   );
+
+  const totalSaved =
+    bookmarks.mods.length + bookmarks.articles.length + bookmarks.encyclopedia.length;
 
   const renderCategoryIcon = (icon: string) => {
     switch (icon) {
@@ -77,24 +82,77 @@ export const HomePage: React.FC = () => {
     }
   };
 
+  const quickModules = [
+    {
+      to: '/mods',
+      title: 'คลังมอด',
+      desc: 'ค้นหาและดาวน์โหลดมอดแยกตามเกมและหมวดหมู่',
+      count: `${publishedMods.length} มอด`,
+      icon: Package,
+      accent: 'from-sky-400 to-blue-600',
+    },
+    {
+      to: '/updates',
+      title: 'อัพเดทโปรแกรม',
+      desc: 'ติดตามเวอร์ชันใหม่และดาวน์โหลดโปรแกรมต่างๆ',
+      count: `${publishedUpdates.length} รุ่น`,
+      icon: Download,
+      accent: 'from-blue-500 to-blue-700',
+    },
+    {
+      to: '/encyclopedia',
+      title: 'สารานุกรม',
+      desc: 'คลังข้อมูลอ้างอิง คู่มือ และองค์ความรู้ต่างๆ',
+      count: `${publishedWiki.length} หัวข้อ`,
+      icon: BookOpen,
+      accent: 'from-cyan-500 to-sky-600',
+    },
+    {
+      to: '/articles',
+      title: 'บทความ',
+      desc: 'บทความ รีวิว ทิปส์ และข่าวสารที่น่าสนใจ',
+      count: `${publishedArticles.length} บทความ`,
+      icon: FileText,
+      accent: 'from-sky-500 to-indigo-600',
+    },
+    {
+      to: '/hub',
+      title: 'อื่นๆ & ชุมชน',
+      desc: 'ประกาศ ทรัพยากร เนื้อหาอิสระ FAQ และติดต่อ',
+      count: `${activeExtrasCount} รายการ`,
+      icon: Compass,
+      accent: 'from-blue-600 to-indigo-700',
+    },
+    {
+      to: '/hub',
+      title: 'ที่บันทึกไว้',
+      desc: 'รวมมอด สารานุกรม และบทความที่คุณบุ๊กมาร์กไว้',
+      count: `${totalSaved} รายการ`,
+      icon: Bookmark,
+      accent: 'from-sky-400 to-cyan-600',
+    },
+  ];
+
   return (
     <div className="bg-astral-radial">
       {/* HERO SECTION */}
       <section className="relative overflow-hidden border-b border-sky-200/70 bg-astral-grid dark:border-sky-900/50">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            {/* Left Copy & Controls */}
-            <div className="space-y-6 lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-white/90 px-3.5 py-1.5 text-xs font-bold text-blue-700 shadow-xs backdrop-blur-sm dark:border-sky-800/80 dark:bg-[#0D1F3F]/90 dark:text-sky-300">
-                <span className="flex h-2 w-2 rounded-full bg-sky-500 animate-pulse" />
-                <span>{db.settings.heroBadge}</span>
-              </div>
+            {/* Left Copy & Search */}
+            <div className="space-y-6 lg:col-span-6">
+              {db.settings.heroBadge && (
+                <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-white/90 px-3.5 py-1.5 text-xs font-bold text-blue-700 shadow-xs backdrop-blur-sm dark:border-sky-800/80 dark:bg-[#0D1F3F]/90 dark:text-sky-300">
+                  <span className="flex h-2 w-2 rounded-full bg-sky-500 animate-pulse" />
+                  <span>{db.settings.heroBadge}</span>
+                </div>
+              )}
 
               <h1 className="text-3xl font-extrabold leading-[1.2] tracking-tight text-slate-900 dark:text-white sm:text-5xl">
                 {db.settings.heroTitle}
               </h1>
 
-              <p className="max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
+              <p className="max-w-xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
                 {db.settings.heroSubtitle}
               </p>
 
@@ -106,7 +164,7 @@ export const HomePage: React.FC = () => {
               >
                 <span className="flex items-center gap-3 text-sm text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200">
                   <Search className="h-5 w-5 text-sky-500" />
-                  ค้นหามอด, อัพเดทโปรแกรม, สารานุกรม หรือบทความ...
+                  ค้นหามอด, โปรแกรม, สารานุกรม หรือบทความทั้งเว็บ...
                 </span>
                 <kbd className="hidden sm:inline-flex rounded-lg border border-sky-100 bg-sky-50 px-2.5 py-1 font-mono text-xs font-semibold text-sky-700 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-300">
                   Ctrl + K
@@ -120,7 +178,7 @@ export const HomePage: React.FC = () => {
                   className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 via-blue-600 to-blue-700 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-sky-500/25 transition hover:-translate-y-0.5 hover:from-sky-600 hover:to-blue-800"
                 >
                   <Package className="h-4 w-4" />
-                  สำรวจคลังมอด
+                  เข้าสู่คลังมอด
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
@@ -135,133 +193,119 @@ export const HomePage: React.FC = () => {
                   className="inline-flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white/80 px-4 py-3.5 text-sm font-semibold text-slate-700 transition hover:border-sky-300 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-300 dark:hover:text-sky-300"
                 >
                   <ShieldCheck className="h-4 w-4 text-sky-500" />
-                  แผงผู้ดูแลระบบ
+                  จัดการเว็บ (Admin)
                 </Link>
-              </div>
-
-              {/* Live Stats Strip */}
-              <div className="grid grid-cols-2 gap-3 pt-4 sm:grid-cols-4">
-                {[
-                  {
-                    label: 'มอดในคลัง',
-                    value: `${publishedMods.length}`,
-                    sub: publishedMods.length > 0 ? `${formatNumber(totalDownloads)} โหลด` : 'พร้อมอัพโหลด',
-                  },
-                  {
-                    label: 'รุ่นล่าสุด',
-                    value: latestUpdate ? `v${latestUpdate.version}` : '—',
-                    sub: latestUpdate ? latestUpdate.productName : 'ยังไม่มีรุ่น',
-                  },
-                  {
-                    label: 'สารานุกรม',
-                    value: `${publishedWiki.length}`,
-                    sub: `${db.encyclopediaCategories.length} หมวดหมู่`,
-                  },
-                  {
-                    label: 'บทความ',
-                    value: `${publishedArticles.length}`,
-                    sub: publishedArticles.length > 0 ? 'เผยแพร่แล้ว' : 'รอเพิ่มเนื้อหา',
-                  },
-                ].map((stat) => (
-                  <div
-                    key={stat.label}
-                    className="rounded-2xl border border-sky-100 bg-white/85 px-4 py-3 shadow-xs backdrop-blur-sm dark:border-sky-900/60 dark:bg-[#0C1C38]/85"
-                  >
-                    <div className="font-mono text-xl font-extrabold text-blue-700 dark:text-sky-300">
-                      {stat.value}
-                    </div>
-                    <div className="text-xs font-bold text-slate-800 dark:text-slate-200">{stat.label}</div>
-                    <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">{stat.sub}</div>
-                  </div>
-                ))}
               </div>
             </div>
 
-            {/* Right Visual Showcase Card */}
-            <div className="lg:col-span-5">
-              <div className="relative">
-                <div
-                  aria-hidden="true"
-                  className="absolute -inset-3 rounded-[2rem] bg-gradient-to-tr from-sky-400/25 via-blue-600/15 to-white/30 blur-2xl dark:from-sky-500/20 dark:via-blue-600/20 dark:to-transparent"
-                />
-                <div className="relative overflow-hidden rounded-3xl border border-sky-200/80 bg-white shadow-2xl shadow-blue-950/15 dark:border-sky-800/70 dark:bg-[#0D1E3A]">
-                  <div className="relative aspect-[16/10] overflow-hidden">
-                    <img
-                      src="./images/hero-astralia.jpg"
-                      alt={db.settings.siteName}
-                      className="h-full w-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#061530]/85 via-[#061530]/20 to-transparent" />
-                    <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-2 text-white">
+            {/* Right Clear 6-Function Navigation Grid */}
+            <div className="lg:col-span-6">
+              <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3">
+                {quickModules.map((mod) => {
+                  const Icon = mod.icon;
+                  return (
+                    <Link
+                      key={mod.title}
+                      to={mod.to}
+                      className="group flex flex-col justify-between rounded-2xl border border-sky-200/80 bg-white/95 p-4 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-sky-400 hover:shadow-lg hover:shadow-sky-500/10 dark:border-sky-900/80 dark:bg-[#0C1D3A]/95 dark:hover:border-sky-500"
+                    >
                       <div>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/90 px-2.5 py-0.5 text-[11px] font-bold">
-                          <Sparkles className="h-3 w-3" />
-                          {latestUpdate ? 'รุ่นเสถียรล่าสุด' : 'พร้อมเริ่มต้นใช้งาน'}
-                        </span>
-                        <h2 className="mt-1.5 text-lg font-extrabold leading-tight">
-                          {latestUpdate
-                            ? `${latestUpdate.productName} v${latestUpdate.version}`
-                            : db.settings.siteName}
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${mod.accent} text-white shadow-sm`}
+                          >
+                            <Icon className="h-5 w-5" />
+                          </span>
+                          <span className="rounded-md bg-sky-50 px-2 py-0.5 font-mono text-[11px] font-bold text-blue-700 dark:bg-sky-950/80 dark:text-sky-300">
+                            {mod.count}
+                          </span>
+                        </div>
+                        <h2 className="mt-3 text-sm font-extrabold text-slate-900 group-hover:text-blue-700 dark:text-white dark:group-hover:text-sky-300">
+                          {mod.title}
                         </h2>
+                        <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                          {mod.desc}
+                        </p>
                       </div>
-                      <Link
-                        to={latestUpdate ? '/updates' : '/admin'}
-                        className="shrink-0 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-blue-700 shadow hover:bg-sky-50 transition"
-                      >
-                        {latestUpdate ? 'ดาวน์โหลด' : 'เพิ่มเนื้อหา'}
-                      </Link>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3 p-5">
-                    <div className="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-                      ระบบที่พร้อมใช้งาน
-                    </div>
-                    <ul className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                      <li className="flex items-center gap-2.5">
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-sky-500" />
-                        <span>คลังมอด &amp; อัพเดทโปรแกรม พร้อมคำนวณ SHA-256 อัตโนมัติ</span>
-                      </li>
-                      <li className="flex items-center gap-2.5">
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-sky-500" />
-                        <span>สารานุกรม บทความ และระบบจัดการโฆษณาหลายตำแหน่ง</span>
-                      </li>
-                      <li className="flex items-center gap-2.5">
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-sky-500" />
-                        <span>ซิงค์และเผยแพร่ข้อมูลตรงขึ้น GitHub Pages จากหน้าเว็บ</span>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
+                      <div className="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-sky-600 dark:text-sky-400">
+                        เปิดดู <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
-        {/* HERO PROMO / AD BANNER (renders only when admin adds an active ad) */}
+      <div className="mx-auto max-w-7xl space-y-14 px-4 py-12 sm:px-6 lg:px-8">
+        {/* HERO PROMO / AD BANNER */}
         <AdBanner slot="home-hero-banner" />
 
-        {/* FEATURED MODS SECTION */}
+        {/* PINNED ANNOUNCEMENTS STRIP (renders when admin adds announcements) */}
+        {db.announcements.some((a) => a.active) && (
+          <section className="rounded-2xl border border-sky-200/80 bg-white p-5 shadow-xs dark:border-sky-900/70 dark:bg-[#0D1E3B]">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="flex items-center gap-2 text-sm font-extrabold text-blue-700 dark:text-sky-300">
+                <Megaphone className="h-4 w-4" />
+                ประกาศล่าสุด
+              </h2>
+              <Link to="/hub" className="text-xs font-bold text-sky-600 hover:underline dark:text-sky-400">
+                ดูทั้งหมด →
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {db.announcements
+                .filter((a) => a.active)
+                .slice(0, 2)
+                .map((ann) => (
+                  <div
+                    key={ann.id}
+                    className="rounded-xl border border-sky-100 bg-sky-50/50 p-3.5 dark:border-sky-900/60 dark:bg-[#09162E]"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                      <span className="font-bold uppercase text-sky-600 dark:text-sky-400">{ann.type}</span>
+                      <span>{formatThaiDate(ann.date, lang)}</span>
+                    </div>
+                    <div className="mt-1 text-sm font-bold text-slate-900 dark:text-white">{ann.title}</div>
+                    <p className="mt-0.5 line-clamp-2 text-xs text-slate-600 dark:text-slate-300">{ann.body}</p>
+                  </div>
+                ))}
+            </div>
+          </section>
+        )}
+
+        {/* MODS SHOWCASE SECTION */}
         <section>
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
               <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
                 <Package className="h-4 w-4" />
-                MOD SHOWCASE
+                MODS
               </span>
               <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
                 คลังมอดล่าสุด
               </h2>
             </div>
-            <Link
-              to="/mods"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-white px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-sky-50 dark:border-sky-800 dark:bg-[#0D1E3B] dark:text-sky-300"
-            >
-              ดูคลังมอดทั้งหมด ({publishedMods.length})
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            <div className="flex items-center gap-2">
+              {isAdmin && (
+                <Link
+                  to="/admin/mods?new=1"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-3.5 py-2 text-xs font-bold text-white hover:bg-sky-600"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  อัพโหลดมอด
+                </Link>
+              )}
+              <Link
+                to="/mods"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-white px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-sky-50 dark:border-sky-800 dark:bg-[#0D1E3B] dark:text-sky-300"
+              >
+                ดูทั้งหมด ({publishedMods.length})
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
 
           {featuredMods.length === 0 ? (
@@ -269,15 +313,8 @@ export const HomePage: React.FC = () => {
               <Package className="mb-3 h-10 w-10 text-sky-400/70" />
               <p className="text-sm font-bold text-slate-800 dark:text-slate-100">ยังไม่มีมอดในคลัง</p>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                อัพโหลดมอดแรกของคุณผ่านแผงผู้ดูแลระบบ เพื่อแสดงผลที่นี่ทันที
+                สามารถเพิ่มมอดและไฟล์ดาวน์โหลดได้จากแผงผู้ดูแลระบบ
               </p>
-              <Link
-                to={isAdmin ? '/admin/mods?new=1' : '/admin'}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-sky-600"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                เพิ่มมอดแรก
-              </Link>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -302,17 +339,19 @@ export const HomePage: React.FC = () => {
                           <Package className="h-10 w-10 text-sky-400" />
                         </div>
                       )}
-                      <div className="absolute left-3 top-3 flex items-center gap-1.5">
-                        <span className="rounded-lg bg-white/92 px-2.5 py-1 text-[11px] font-bold text-blue-700 shadow-xs backdrop-blur-sm dark:bg-[#091833]/90 dark:text-sky-300">
-                          {mod.category}
-                        </span>
-                        {mod.featured && (
-                          <span className="rounded-lg bg-sky-500 px-2 py-1 text-[11px] font-bold text-white shadow-xs">
-                            แนะนำ
+                      <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
+                        {mod.gameName && (
+                          <span className="rounded-lg bg-blue-700/90 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm">
+                            {mod.gameName}
+                          </span>
+                        )}
+                        {mod.category && (
+                          <span className="rounded-lg bg-white/92 px-2.5 py-1 text-[11px] font-bold text-blue-700 shadow-xs backdrop-blur-sm dark:bg-[#091833]/90 dark:text-sky-300">
+                            {mod.category}
                           </span>
                         )}
                       </div>
-                      {latestVer && (
+                      {latestVer?.version && (
                         <span className="absolute bottom-3 right-3 rounded-lg bg-slate-950/75 px-2.5 py-1 font-mono text-[11px] font-semibold text-sky-200 backdrop-blur-sm">
                           v{latestVer.version}
                         </span>
@@ -327,7 +366,7 @@ export const HomePage: React.FC = () => {
                       </p>
                       <div className="mt-4 flex items-center justify-between border-t border-sky-100 pt-3.5 text-xs text-slate-500 dark:border-sky-900/60 dark:text-slate-400">
                         <span className="font-semibold text-slate-700 dark:text-slate-300">
-                          โดย {mod.author}
+                          {mod.author ? `โดย ${mod.author}` : formatThaiDate(mod.updatedAt, lang)}
                         </span>
                         <div className="flex items-center gap-3 font-mono">
                           <span className="inline-flex items-center gap-1">
@@ -354,17 +393,17 @@ export const HomePage: React.FC = () => {
             <div>
               <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-blue-600 dark:text-sky-400">
                 <Download className="h-4 w-4" />
-                SOFTWARE RELEASES
+                PROGRAM UPDATES
               </span>
               <h2 className="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white">
-                อัพเดทโปรแกรมและบันทึกรุ่นล่าสุด
+                อัพเดทโปรแกรมและเครื่องมือต่างๆ
               </h2>
             </div>
             <Link
               to="/updates"
               className="inline-flex items-center gap-1.5 text-sm font-bold text-blue-700 hover:text-sky-600 dark:text-sky-300"
             >
-              ดูประวัติอัพเดททั้งหมด
+              ดูอัพเดททั้งหมด ({publishedUpdates.length})
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -374,7 +413,7 @@ export const HomePage: React.FC = () => {
               <Download className="mb-2.5 h-8 w-8 text-sky-400/70" />
               <p className="text-sm font-bold text-slate-800 dark:text-slate-100">ยังไม่มีรายการอัพเดทโปรแกรม</p>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                เพิ่มเวอร์ชันโปรแกรมและบันทึกการเปลี่ยนแปลงได้ที่แผงผู้ดูแลระบบ
+                เมื่อเพิ่มอัพเดทโปรแกรมหรือเครื่องมือใหม่ รายการจะแสดงที่นี่ทันที
               </p>
             </div>
           ) : (
@@ -400,9 +439,7 @@ export const HomePage: React.FC = () => {
                         {upd.channel}
                       </span>
                     </div>
-                    <h3 className="mt-2.5 text-base font-bold text-slate-900 dark:text-white">
-                      {upd.title}
-                    </h3>
+                    <h3 className="mt-2.5 text-base font-bold text-slate-900 dark:text-white">{upd.title}</h3>
                     <p className="mt-2 flex-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                       {upd.summary}
                     </p>
@@ -434,17 +471,17 @@ export const HomePage: React.FC = () => {
             <div>
               <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
                 <BookOpen className="h-4 w-4" />
-                ENCYCLOPEDIA &amp; WIKI
+                ENCYCLOPEDIA
               </span>
               <h2 className="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white sm:text-3xl">
-                สารานุกรมและคลังองค์ความรู้
+                สารานุกรมและคลังความรู้
               </h2>
             </div>
             <Link
               to="/encyclopedia"
               className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-white px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-sky-50 dark:border-sky-800 dark:bg-[#0D1E3B] dark:text-sky-300"
             >
-              เปิดสารานุกรมทั้งหมด
+              เปิดสารานุกรม ({publishedWiki.length})
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -454,7 +491,7 @@ export const HomePage: React.FC = () => {
               <BookOpen className="mb-2.5 h-9 w-9 text-sky-400/70" />
               <p className="text-sm font-bold text-slate-800 dark:text-slate-100">ยังไม่มีหมวดหมู่สารานุกรม</p>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                สร้างหมวดหมู่และหัวข้อสารานุกรมได้เองในหน้าจัดการสารานุกรม
+                สามารถสร้างหมวดหมู่และเพิ่มข้อมูลสารานุกรมได้จากแผงผู้ดูแลระบบ
               </p>
             </div>
           ) : (
@@ -492,17 +529,17 @@ export const HomePage: React.FC = () => {
             <div>
               <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-blue-600 dark:text-sky-400">
                 <FileText className="h-4 w-4" />
-                ARTICLES &amp; GUIDES
+                ARTICLES
               </span>
               <h2 className="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white sm:text-3xl">
-                บทความและข่าวสารล่าสุด
+                บทความล่าสุด
               </h2>
             </div>
             <Link
               to="/articles"
               className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-white px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-sky-50 dark:border-sky-800 dark:bg-[#0D1E3B] dark:text-sky-300"
             >
-              อ่านบทความทั้งหมด
+              อ่านบทความทั้งหมด ({publishedArticles.length})
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -540,9 +577,11 @@ export const HomePage: React.FC = () => {
                   <div className="flex flex-1 flex-col justify-between p-5">
                     <div>
                       <div className="flex items-center gap-2 text-xs">
-                        <span className="rounded-md bg-sky-100 px-2 py-0.5 font-bold text-blue-700 dark:bg-sky-900/70 dark:text-sky-300">
-                          {art.category}
-                        </span>
+                        {art.category && (
+                          <span className="rounded-md bg-sky-100 px-2 py-0.5 font-bold text-blue-700 dark:bg-sky-900/70 dark:text-sky-300">
+                            {art.category}
+                          </span>
+                        )}
                         <span className="inline-flex items-center gap-1 text-slate-400">
                           <Clock className="h-3 w-3" />
                           {art.readTimeMinutes} นาที
@@ -564,40 +603,6 @@ export const HomePage: React.FC = () => {
               ))}
             </div>
           )}
-        </section>
-
-        {/* COMMUNITY & OTHERS QUICK HUB BANNER */}
-        <section className="rounded-3xl border border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-blue-50 p-6 sm:p-8 dark:border-sky-800/60 dark:from-[#0C1D3C] dark:via-[#0F244A] dark:to-[#09152E]">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-            <div className="max-w-2xl space-y-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-                <Compass className="h-4 w-4" />
-                COMMUNITY, STATUS &amp; MORE
-              </span>
-              <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">
-                ศูนย์รวมชุมชน ประกาศสำคัญ สถานะระบบ และคำถามที่พบบ่อย
-              </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-300">
-                จัดการประกาศ เครื่องมือเสริม สถานะบริการ รายการโปรด และคำถามที่พบบ่อยทั้งหมดได้จากแผงผู้ดูแลระบบ
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                to="/hub"
-                className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white shadow-md shadow-blue-700/20 transition hover:bg-blue-800 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400"
-              >
-                เข้าสู่ศูนย์ชุมชน &amp; อื่นๆ
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/admin"
-                className="inline-flex items-center gap-2 rounded-xl border border-sky-300 bg-white px-5 py-3 text-sm font-bold text-blue-700 transition hover:bg-sky-50 dark:border-sky-700 dark:bg-[#0A1833] dark:text-sky-300"
-              >
-                <ShieldCheck className="h-4 w-4" />
-                เข้าสู่ระบบผู้ดูแล
-              </Link>
-            </div>
-          </div>
         </section>
       </div>
     </div>

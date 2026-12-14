@@ -2,15 +2,19 @@ import React, { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import {
   BookOpen,
+  CloudUpload,
   Compass,
   Download,
   FileText,
-  Github,
   Globe,
   Home,
+  LayoutDashboard,
+  Loader2,
   Menu,
+  MessageSquare,
   Moon,
   Package,
+  Plus,
   Search,
   ShieldCheck,
   Sun,
@@ -22,9 +26,22 @@ import { AdBanner } from './AdBanner';
 import { BrandLogo } from './BrandLogo';
 
 export const VisitorLayout: React.FC = () => {
-  const { db, theme, toggleTheme, lang, setLang, isAdmin, dirtySections, setSearchOpen } = useApp();
+  const {
+    db,
+    theme,
+    toggleTheme,
+    lang,
+    setLang,
+    isAdmin,
+    dirtySections,
+    pendingUploads,
+    isPublishing,
+    publishNow,
+    setSearchOpen,
+  } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
   const t = UI_TEXT[lang];
+  const pendingCount = dirtySections.length + pendingUploads.length;
 
   const navLinks = [
     { to: '/', label: t.nav.home, icon: Home, end: true },
@@ -130,7 +147,7 @@ export const VisitorLayout: React.FC = () => {
             >
               <ShieldCheck className="h-4 w-4" />
               <span className="hidden sm:inline">{t.nav.admin}</span>
-              {isAdmin && dirtySections.length > 0 && (
+              {isAdmin && pendingCount > 0 && (
                 <span className="flex h-2 w-2 rounded-full bg-amber-300 ring-2 ring-blue-700" />
               )}
             </Link>
@@ -182,6 +199,48 @@ export const VisitorLayout: React.FC = () => {
         <Outlet />
       </main>
 
+      {/* Floating Admin Quick-Action Pill (Visible ONLY to signed-in Administrators) */}
+      {isAdmin && (
+        <div className="fixed bottom-4 left-4 z-40 flex flex-wrap items-center gap-1.5 rounded-2xl border border-sky-300/80 bg-white/95 p-1.5 shadow-xl shadow-blue-950/15 backdrop-blur-md dark:border-sky-700/80 dark:bg-[#0B1C38]/95">
+          <Link
+            to="/admin"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-800 dark:bg-sky-500 dark:text-slate-950"
+          >
+            <LayoutDashboard className="h-3.5 w-3.5" />
+            แผงควบคุม
+          </Link>
+          <Link
+            to="/admin/mods?new=1"
+            className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-sky-50 dark:text-slate-200 dark:hover:bg-white/10"
+          >
+            <Plus className="h-3.5 w-3.5 text-sky-500" />
+            มอด
+          </Link>
+          <Link
+            to="/admin/articles?new=1"
+            className="hidden sm:inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-sky-50 dark:text-slate-200 dark:hover:bg-white/10"
+          >
+            <Plus className="h-3.5 w-3.5 text-sky-500" />
+            บทความ
+          </Link>
+          {pendingCount > 0 && (
+            <button
+              type="button"
+              disabled={isPublishing}
+              onClick={() => publishNow()}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-700 px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:from-sky-600 hover:to-blue-800 disabled:opacity-60"
+            >
+              {isPublishing ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <CloudUpload className="h-3.5 w-3.5" />
+              )}
+              เผยแพร่ทันที ({pendingCount})
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Clean Sky-Blue / Deep Navy Footer */}
       <footer className="mt-16 border-t border-sky-200/75 bg-white dark:border-sky-900/60 dark:bg-[#081226]">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -192,21 +251,27 @@ export const VisitorLayout: React.FC = () => {
                 {db.settings.footerDescription}
               </p>
               <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                <a
-                  href={db.settings.githubOrgUrl || 'https://github.com'}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50/70 px-3.5 py-2 text-xs font-bold text-blue-700 transition hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300"
-                >
-                  <Github className="h-4 w-4" />
-                  {t.common.githubHosted}
-                </a>
+                {db.settings.discordUrl && (
+                  <a
+                    href={db.settings.discordUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50/70 px-3.5 py-2 text-xs font-bold text-blue-700 transition hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300"
+                  >
+                    <MessageSquare className="h-4 w-4" />
+                    เข้าร่วม Discord ชุมชน
+                  </a>
+                )}
                 <button
                   type="button"
                   onClick={toggleTheme}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-sky-300 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200"
                 >
-                  {theme === 'dark' ? <Sun className="h-3.5 w-3.5 text-amber-400" /> : <Moon className="h-3.5 w-3.5 text-blue-600" />}
+                  {theme === 'dark' ? (
+                    <Sun className="h-3.5 w-3.5 text-amber-400" />
+                  ) : (
+                    <Moon className="h-3.5 w-3.5 text-blue-600" />
+                  )}
                   {theme === 'dark' ? t.theme.light : t.theme.dark}
                 </button>
               </div>
@@ -214,34 +279,43 @@ export const VisitorLayout: React.FC = () => {
 
             <div>
               <h4 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-sky-400">
-                สำรวจเนื้อหา
+                หมวดหมู่หลัก
               </h4>
               <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-400">
                 <li><Link to="/mods" className="hover:text-sky-600 dark:hover:text-sky-300">คลังมอด &amp; ดาวน์โหลด</Link></li>
-                <li><Link to="/updates" className="hover:text-sky-600 dark:hover:text-sky-300">อัพเดทโปรแกรมล่าสุด</Link></li>
-                <li><Link to="/encyclopedia" className="hover:text-sky-600 dark:hover:text-sky-300">สารานุกรม &amp; คู่มือ</Link></li>
-                <li><Link to="/articles" className="hover:text-sky-600 dark:hover:text-sky-300">บทความ &amp; ข่าวสาร</Link></li>
-                <li><Link to="/hub" className="hover:text-sky-600 dark:hover:text-sky-300">ชุมชน, FAQ &amp; สถานะระบบ</Link></li>
+                <li><Link to="/updates" className="hover:text-sky-600 dark:hover:text-sky-300">อัพเดทโปรแกรม</Link></li>
+                <li><Link to="/encyclopedia" className="hover:text-sky-600 dark:hover:text-sky-300">สารานุกรม</Link></li>
+                <li><Link to="/articles" className="hover:text-sky-600 dark:hover:text-sky-300">บทความ &amp; คู่มือ</Link></li>
+                <li><Link to="/hub" className="hover:text-sky-600 dark:hover:text-sky-300">อื่นๆ, ประกาศ &amp; FAQ</Link></li>
               </ul>
             </div>
 
             <div>
               <h4 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-sky-400">
-                สำหรับผู้ดูแลและนักพัฒนา
+                จัดการเว็บไซต์
               </h4>
               <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-400">
-                <li><Link to="/admin" className="hover:text-sky-600 dark:hover:text-sky-300">แผงควบคุมผู้ดูแลระบบ (CMS)</Link></li>
-                <li><Link to="/admin/github" className="hover:text-sky-600 dark:hover:text-sky-300">ศูนย์ซิงค์ GitHub Pages</Link></li>
-                <li><Link to="/admin/mods" className="hover:text-sky-600 dark:hover:text-sky-300">อัพโหลด &amp; จัดการมอด</Link></li>
-                <li><Link to="/admin/settings" className="hover:text-sky-600 dark:hover:text-sky-300">ตั้งค่าเว็บไซต์</Link></li>
+                <li><Link to="/admin" className="hover:text-sky-600 dark:hover:text-sky-300">เข้าสู่ระบบผู้ดูแล (Admin)</Link></li>
+                <li><Link to="/hub" className="hover:text-sky-600 dark:hover:text-sky-300">รายการที่บันทึกไว้</Link></li>
+                <li><Link to="/hub" className="hover:text-sky-600 dark:hover:text-sky-300">ติดต่อทีมงาน / ส่งมอด</Link></li>
+                {db.settings.contactEmail && (
+                  <li>
+                    <a
+                      href={`mailto:${db.settings.contactEmail}`}
+                      className="hover:text-sky-600 dark:hover:text-sky-300"
+                    >
+                      {db.settings.contactEmail}
+                    </a>
+                  </li>
+                )}
               </ul>
             </div>
           </div>
 
           <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-sky-100 pt-6 text-xs text-slate-500 dark:border-sky-900/50 dark:text-slate-400 sm:flex-row">
-            <p>© {new Date().getFullYear()} {db.settings.siteName}. ออกแบบและโฮสต์พร้อมใช้งานบน GitHub Pages</p>
-            <p className="font-mono text-[11px] text-slate-400 dark:text-slate-500">
-              Theme: Sky / Royal Blue / White · Day &amp; Night Ready
+            <p>© {new Date().getFullYear()} {db.settings.siteName}. สงวนลิขสิทธิ์</p>
+            <p className="text-[11px] text-slate-400 dark:text-slate-500">
+              {db.settings.tagline}
             </p>
           </div>
         </div>

@@ -11,6 +11,7 @@ import {
   GitBranch,
   KeyRound,
   LayoutDashboard,
+  Loader2,
   LogOut,
   Megaphone,
   Menu,
@@ -39,6 +40,9 @@ export const AdminLayout: React.FC = () => {
     logoutAdmin,
     dirtySections,
     pendingUploads,
+    githubConfig,
+    isPublishing,
+    publishNow,
   } = useApp();
 
   const [passcode, setPasscode] = useState('');
@@ -47,6 +51,7 @@ export const AdminLayout: React.FC = () => {
 
   const t = UI_TEXT[lang];
   const pendingCount = dirtySections.length + pendingUploads.length;
+  const hasStorageToken = Boolean(githubConfig.owner && githubConfig.repo && githubConfig.token);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -272,20 +277,39 @@ export const AdminLayout: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <Link
-              to="/admin/github"
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
-                pendingCount > 0
-                  ? 'bg-gradient-to-r from-sky-500 to-blue-700 text-white shadow-md shadow-sky-500/25 hover:from-sky-600 hover:to-blue-800'
-                  : 'border border-sky-200 bg-white text-blue-700 hover:bg-sky-50 dark:border-sky-800 dark:bg-[#0D1E3B] dark:text-sky-300'
-              }`}
-            >
-              <CloudUpload className="h-4 w-4" />
-              <span className="hidden sm:inline">
-                {pendingCount > 0 ? `เผยแพร่ขึ้น GitHub (${pendingCount})` : 'GitHub Sync'}
-              </span>
-              {pendingCount > 0 && <span className="sm:hidden">{pendingCount}</span>}
-            </Link>
+            {pendingCount > 0 && hasStorageToken ? (
+              <button
+                type="button"
+                disabled={isPublishing}
+                onClick={() => publishNow()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-700 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-sky-500/25 transition hover:from-sky-600 hover:to-blue-800 disabled:opacity-60"
+              >
+                {isPublishing ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <CloudUpload className="h-4 w-4" />
+                )}
+                <span className="hidden sm:inline">
+                  {isPublishing ? 'กำลังเผยแพร่...' : `เผยแพร่ขึ้นเว็บจริงทันที (${pendingCount})`}
+                </span>
+                <span className="sm:hidden">{pendingCount}</span>
+              </button>
+            ) : (
+              <Link
+                to="/admin/github"
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                  pendingCount > 0
+                    ? 'bg-gradient-to-r from-sky-500 to-blue-700 text-white shadow-md shadow-sky-500/25 hover:from-sky-600 hover:to-blue-800'
+                    : 'border border-sky-200 bg-white text-blue-700 hover:bg-sky-50 dark:border-sky-800 dark:bg-[#0D1E3B] dark:text-sky-300'
+                }`}
+              >
+                <CloudUpload className="h-4 w-4" />
+                <span className="hidden sm:inline">
+                  {pendingCount > 0 ? `รอเผยแพร่ (${pendingCount})` : 'บันทึก & เผยแพร่'}
+                </span>
+                {pendingCount > 0 && <span className="sm:hidden">{pendingCount}</span>}
+              </Link>
+            )}
 
             <button
               type="button"

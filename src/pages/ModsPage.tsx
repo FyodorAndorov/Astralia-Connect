@@ -43,7 +43,7 @@ export const ModsPage: React.FC = () => {
         if (category !== 'all' && m.category !== category) return false;
         if (compat !== 'all' && !m.compatibility.includes(compat)) return false;
         if (!q) return true;
-        return `${m.title} ${m.tagline} ${m.author} ${m.category} ${m.tags.join(' ')}`
+        return `${m.title} ${m.gameName || ''} ${m.tagline} ${m.author} ${m.category} ${m.tags.join(' ')}`
           .toLowerCase()
           .includes(q);
       })
@@ -245,10 +245,17 @@ export const ModsPage: React.FC = () => {
                           <Package className="h-10 w-10 text-sky-400" />
                         </div>
                       )}
-                      <div className="absolute left-3 top-3 flex gap-1.5">
-                        <span className="rounded-lg bg-white/92 px-2.5 py-1 text-[11px] font-bold text-blue-700 backdrop-blur-sm dark:bg-[#091833]/90 dark:text-sky-300">
-                          {mod.category}
-                        </span>
+                      <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+                        {mod.gameName && (
+                          <span className="rounded-lg bg-blue-700/90 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm">
+                            {mod.gameName}
+                          </span>
+                        )}
+                        {mod.category && (
+                          <span className="rounded-lg bg-white/92 px-2.5 py-1 text-[11px] font-bold text-blue-700 backdrop-blur-sm dark:bg-[#091833]/90 dark:text-sky-300">
+                            {mod.category}
+                          </span>
+                        )}
                         {mod.featured && (
                           <span className="inline-flex items-center gap-1 rounded-lg bg-sky-500 px-2 py-1 text-[11px] font-bold text-white">
                             <Sparkles className="h-3 w-3" />

@@ -22,6 +22,8 @@ export interface ModItem {
   title: string;
   tagline: string;
   description: string;
+  /** Optional game or target platform name, e.g. Europa Universalis IV, Minecraft */
+  gameName?: string;
   category: string;
   tags: string[];
   author: string;
@@ -43,7 +45,7 @@ export interface ModItem {
 
 export type ChangelogType = 'added' | 'improved' | 'fixed' | 'security' | 'breaking';
 export type ReleaseChannel = 'stable' | 'beta' | 'alpha' | 'hotfix';
-export type DownloadPlatform = 'Windows' | 'macOS' | 'Linux' | 'Portable' | 'Web' | 'Source';
+export type DownloadPlatform = 'Windows' | 'macOS' | 'Linux' | 'Android' | 'Portable' | 'Web' | 'Source';
 
 export interface ChangelogEntry {
   id: string;
@@ -86,7 +88,7 @@ export type AdSlot =
   | 'sidebar-card'
   | 'article-inline';
 
-export type AdStyle = 'image' | 'sky-gradient' | 'royal-gradient' | 'ice-glass';
+export type AdStyle = 'image-clean' | 'image' | 'sky-gradient' | 'royal-gradient' | 'ice-glass';
 
 export interface AdItem {
   id: string;
@@ -204,6 +206,18 @@ export interface CustomAnnouncement {
   linkLabel?: string;
 }
 
+export interface CustomSectionItem {
+  id: string;
+  slug: string;
+  title: string;
+  badge: string;
+  summary: string;
+  content: string;
+  coverImage?: string;
+  active: boolean;
+  updatedAt: string;
+}
+
 export interface SiteSettings {
   siteName: string;
   tagline: string;
@@ -262,6 +276,7 @@ export interface SiteDatabase {
   faqs: FaqItem[];
   statuses: ServiceStatusItem[];
   announcements: CustomAnnouncement[];
+  customSections?: CustomSectionItem[];
 }
 
 export type DataSectionKey =

@@ -164,7 +164,7 @@ export const AdminSettingsPage: React.FC = () => {
               onChange={(e) => setForm({ ...form, enableCommunitySubmissions: e.target.checked })}
               className="h-4 w-4 accent-sky-500"
             />
-            เปิดฟอร์มส่งผลงานชุมชน (GitHub Issues)
+            เปิดฟอร์มติดต่อ / ส่งผลงานชุมชนในหน้า &ldquo;อื่นๆ &amp; ชุมชน&rdquo;
           </label>
         </div>
 

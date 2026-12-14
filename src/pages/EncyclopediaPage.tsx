@@ -19,7 +19,7 @@ import {
 import { AdBanner } from '../components/AdBanner';
 import { MarkdownRenderer } from '../components/MarkdownRenderer';
 import { useApp } from '../context/AppContext';
-import { formatNumber, formatThaiDate } from '../utils/format';
+import { formatNumber, formatThaiDate, resolveAssetUrl } from '../utils/format';
 import { extractTocHeadings } from '../utils/markdown';
 
 export const EncyclopediaPage: React.FC = () => {
@@ -217,10 +217,22 @@ export const EncyclopediaPage: React.FC = () => {
                 </p>
 
                 <div className="mt-4 flex flex-wrap items-center gap-4 border-y border-sky-100 py-2.5 text-xs text-slate-500 dark:border-sky-900/60 dark:text-slate-400">
-                  <span>ผู้เรียบเรียง: <strong className="text-slate-800 dark:text-slate-200">{activeEntry.author}</strong></span>
+                  {activeEntry.author && (
+                    <span>ผู้เรียบเรียง: <strong className="text-slate-800 dark:text-slate-200">{activeEntry.author}</strong></span>
+                  )}
                   <span>อัพเดทเมื่อ {formatThaiDate(activeEntry.updatedAt, lang)}</span>
                   <span>เข้าชม {formatNumber(activeEntry.views)} ครั้ง</span>
                 </div>
+
+                {activeEntry.coverImage && (
+                  <div className="my-5 overflow-hidden rounded-2xl border border-sky-100 dark:border-sky-800/70">
+                    <img
+                      src={resolveAssetUrl(activeEntry.coverImage)}
+                      alt={activeEntry.title}
+                      className="max-h-80 w-full object-cover"
+                    />
+                  </div>
+                )}
 
                 {/* Structured Wiki Infobox (Mobile/Inline) */}
                 {activeEntry.infobox.length > 0 && (

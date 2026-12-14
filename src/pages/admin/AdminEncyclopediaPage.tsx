@@ -10,6 +10,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { ImageUploaderField } from '../../components/admin/ImageUploaderField';
 import { MarkdownEditor } from '../../components/admin/MarkdownEditor';
 import { useApp } from '../../context/AppContext';
 import type { EncyclopediaCategory, EncyclopediaEntry } from '../../types/content';
@@ -23,6 +24,7 @@ export const AdminEncyclopediaPage: React.FC = () => {
   const [editingEntry, setEditingEntry] = useState<EncyclopediaEntry | null>(null);
   const [tagsInput, setTagsInput] = useState('');
   const [editingCat, setEditingCat] = useState<EncyclopediaCategory | null>(null);
+  const [quickCatName, setQuickCatName] = useState('');
 
   const createEmptyEntry = (): EncyclopediaEntry => {
     const now = new Date().toISOString();
@@ -323,10 +325,40 @@ export const AdminEncyclopediaPage: React.FC = () => {
                     onChange={(e) => setEditingEntry({ ...editingEntry, categoryId: e.target.value })}
                     className="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2 text-xs dark:border-sky-800 dark:bg-[#08152C]"
                   >
+                    {db.encyclopediaCategories.length === 0 && <option value="">— ยังไม่มีหมวดหมู่ —</option>}
                     {db.encyclopediaCategories.map((c) => (
                       <option key={c.id} value={c.id}>{c.name}</option>
                     ))}
                   </select>
+                  <div className="mt-1.5 flex gap-1.5">
+                    <input
+                      type="text"
+                      value={quickCatName}
+                      onChange={(e) => setQuickCatName(e.target.value)}
+                      placeholder="สร้างหมวดใหม่ด่วน..."
+                      className="flex-1 rounded-lg border border-sky-200 bg-white px-2 py-1 text-[11px] dark:border-sky-800 dark:bg-[#08152C]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!quickCatName.trim()) return;
+                        const newCat: EncyclopediaCategory = {
+                          id: generateId('cat'),
+                          slug: slugify(quickCatName),
+                          name: quickCatName.trim(),
+                          description: '',
+                          icon: 'book',
+                          accent: 'sky',
+                        };
+                        upsertWikiCategory(newCat);
+                        setEditingEntry({ ...editingEntry, categoryId: newCat.id });
+                        setQuickCatName('');
+                      }}
+                      className="rounded-lg bg-sky-500 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-sky-600"
+                    >
+                      + เพิ่ม
+                    </button>
+                  </div>
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-bold">ผู้เรียบเรียง</label>
@@ -430,6 +462,47 @@ export const AdminEncyclopediaPage: React.FC = () => {
                   </div>
                 ))}
               </div>
+
+              <ImageUploaderField
+                label="รูปภาพประกอบสารานุกรม (ไม่บังคับ)"
+                value={editingEntry.coverImage || ''}
+                onChange={(url) => setEditingEntry({ ...editingEntry, coverImage: url })}
+                folder="wiki"
+              />
+
+              {db.encyclopedia.filter((e) => e.id !== editingEntry.id).length > 0 && (
+                <div>
+                  <label className="mb-1.5 block text-xs font-bold">หัวข้อสารานุกรมที่เกี่ยวข้อง (คลิกเพื่อเชื่อมโยง)</label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {db.encyclopedia
+                      .filter((e) => e.id !== editingEntry.id)
+                      .map((other) => {
+                        const selected = editingEntry.relatedSlugs.includes(other.slug);
+                        return (
+                          <button
+                            key={other.id}
+                            type="button"
+                            onClick={() =>
+                              setEditingEntry({
+                                ...editingEntry,
+                                relatedSlugs: selected
+                                  ? editingEntry.relatedSlugs.filter((s) => s !== other.slug)
+                                  : [...editingEntry.relatedSlugs, other.slug],
+                              })
+                            }
+                            className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                              selected
+                                ? 'bg-blue-700 text-white dark:bg-sky-500 dark:text-slate-950'
+                                : 'bg-sky-50 text-slate-600 hover:bg-sky-100 dark:bg-sky-950/70 dark:text-slate-300'
+                            }`}
+                          >
+                            {other.title}
+                          </button>
+                        );
+                      })}
+                  </div>
+                </div>
+              )}
 
               <div>
                 <label className="mb-1 block text-xs font-bold">แท็ก (คั่นด้วยจุลภาค ,)</label>

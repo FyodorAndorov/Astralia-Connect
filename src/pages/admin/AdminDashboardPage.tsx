@@ -8,6 +8,7 @@ import {
   Download,
   FileText,
   GitBranch,
+  Loader2,
   Megaphone,
   Package,
   Plus,
@@ -17,7 +18,8 @@ import { useApp } from '../../context/AppContext';
 import { formatDateTime, formatNumber } from '../../utils/format';
 
 export const AdminDashboardPage: React.FC = () => {
-  const { db, lang, dirtySections, pendingUploads, activityLog, githubConfig } = useApp();
+  const { db, lang, dirtySections, pendingUploads, activityLog, githubConfig, isPublishing, publishNow } = useApp();
+  const hasStorageToken = Boolean(githubConfig.owner && githubConfig.repo && githubConfig.token);
 
   const totalDownloads = db.mods.reduce((s, m) => s + m.downloads, 0);
   const activeAds = db.ads.filter((a) => a.active).length;
@@ -84,23 +86,39 @@ export const AdminDashboardPage: React.FC = () => {
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[11px] font-bold backdrop-blur-sm">
             <GitBranch className="h-3.5 w-3.5" />
-            {githubConfig.owner && githubConfig.repo
-              ? `เชื่อมต่อ GitHub: ${githubConfig.owner}/${githubConfig.repo}`
-              : 'โหมดจัดการในเบราว์เซอร์ (พร้อมเชื่อมต่อ GitHub)'}
+            {hasStorageToken
+              ? `พื้นที่จัดเก็บพร้อมเผยแพร่ (${githubConfig.owner}/${githubConfig.repo})`
+              : 'ยังไม่ได้ใส่ Token สำหรับบันทึกขึ้นเว็บจริง'}
           </span>
-          <h1 className="mt-2 text-2xl font-extrabold">ศูนย์ควบคุมผู้ดูแลระบบ Astralia Connect</h1>
+          <h1 className="mt-2 text-2xl font-extrabold">ศูนย์ควบคุมเว็บไซต์ {db.settings.siteName}</h1>
           <p className="mt-1 text-xs sm:text-sm text-sky-100">
-            จัดการอัพโหลดมอด อัพเดทโปรแกรม โฆษณา สารานุกรม บทความ และเผยแพร่ขึ้น GitHub Pages ได้ในที่เดียว
+            จัดการมอด อัพเดทโปรแกรม โฆษณา สารานุกรม บทความ และเนื้อหาอื่นๆ ทั้งหมดได้สะดวกในหน้าเว็บเดียว
           </p>
         </div>
 
-        <Link
-          to="/admin/github"
-          className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-white px-5 py-3 text-xs font-extrabold text-blue-800 shadow-md transition hover:bg-sky-50"
-        >
-          <CloudUpload className="h-4 w-4 text-sky-600" />
-          {pendingTotal > 0 ? `เผยแพร่การแก้ไข (${pendingTotal})` : 'ตั้งค่า GitHub Sync'}
-        </Link>
+        {pendingTotal > 0 && hasStorageToken ? (
+          <button
+            type="button"
+            disabled={isPublishing}
+            onClick={() => publishNow()}
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-white px-5 py-3 text-xs font-extrabold text-blue-800 shadow-md transition hover:bg-sky-50 disabled:opacity-60"
+          >
+            {isPublishing ? (
+              <Loader2 className="h-4 w-4 animate-spin text-sky-600" />
+            ) : (
+              <CloudUpload className="h-4 w-4 text-sky-600" />
+            )}
+            {isPublishing ? 'กำลังเผยแพร่...' : `เผยแพร่ขึ้นเว็บจริงทันที (${pendingTotal})`}
+          </button>
+        ) : (
+          <Link
+            to="/admin/github"
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-white px-5 py-3 text-xs font-extrabold text-blue-800 shadow-md transition hover:bg-sky-50"
+          >
+            <CloudUpload className="h-4 w-4 text-sky-600" />
+            {pendingTotal > 0 ? `ไปหน้าเผยแพร่ (${pendingTotal})` : 'ตั้งค่าที่เก็บข้อมูล'}
+          </Link>
+        )}
       </div>
 
       {/* Pending Changes Notice */}

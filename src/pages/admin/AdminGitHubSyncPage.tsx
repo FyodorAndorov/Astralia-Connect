@@ -126,10 +126,10 @@ export const AdminGitHubSyncPage: React.FC = () => {
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-extrabold text-slate-900 dark:text-white">
           <GitBranch className="h-6 w-6 text-sky-500" />
-          ศูนย์ซิงค์ &amp; เผยแพร่ขึ้น GitHub Pages
+          บันทึก &amp; เผยแพร่เว็บ (พื้นที่เก็บข้อมูล GitHub)
         </h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          เชื่อมต่อ Repository ด้วย Fine-Grained Personal Access Token เพื่อ Commit ข้อมูลและไฟล์ที่อัพโหลดเข้า GitHub ในคลิกเดียว
+          ใช้ GitHub เป็นพื้นที่จัดเก็บข้อมูลและโฮสติ้งเบื้องหลัง — ตั้งค่า Token ครั้งเดียว จากนั้นกดปุ่ม &ldquo;เผยแพร่ขึ้นเว็บจริงทันที&rdquo; จากแถบด้านบนได้ทุกหน้า
         </p>
       </div>
 

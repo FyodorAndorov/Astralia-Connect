@@ -188,7 +188,7 @@ export const UpdatesPage: React.FC = () => {
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-1.5 pt-1 text-xs font-bold text-sky-100 hover:text-white"
                 >
-                  ดูหน้า GitHub Release
+                  หน้าดาวน์โหลด / รายละเอียดเพิ่มเติม
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               )}
@@ -365,15 +365,21 @@ export const UpdatesPage: React.FC = () => {
                           <Download className="h-3.5 w-3.5" />
                           ดาวน์โหลด
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => copyHash(dl.sha256, dl.id)}
-                          title="คัดลอก SHA-256"
-                          className="inline-flex items-center gap-1 rounded-xl border border-sky-200 px-2.5 py-2 text-xs font-bold text-slate-600 hover:border-sky-400 dark:border-sky-800 dark:text-slate-300"
-                        >
-                          {copiedId === dl.id ? <Check className="h-3.5 w-3.5 text-sky-500" /> : <Copy className="h-3.5 w-3.5" />}
-                          SHA
-                        </button>
+                        {dl.sha256 && (
+                          <button
+                            type="button"
+                            onClick={() => copyHash(dl.sha256, dl.id)}
+                            title="คัดลอก SHA-256"
+                            className="inline-flex items-center gap-1 rounded-xl border border-sky-200 px-2.5 py-2 text-xs font-bold text-slate-600 hover:border-sky-400 dark:border-sky-800 dark:text-slate-300"
+                          >
+                            {copiedId === dl.id ? (
+                              <Check className="h-3.5 w-3.5 text-sky-500" />
+                            ) : (
+                              <Copy className="h-3.5 w-3.5" />
+                            )}
+                            SHA
+                          </button>
+                        )}
                       </div>
                     </div>
                   ))}

@@ -26,6 +26,7 @@ const files = {
     faqs: DEFAULT_DATABASE.faqs,
     statuses: DEFAULT_DATABASE.statuses,
     announcements: DEFAULT_DATABASE.announcements,
+    customSections: DEFAULT_DATABASE.customSections || [],
   },
   'settings.json': DEFAULT_DATABASE.settings,
 };

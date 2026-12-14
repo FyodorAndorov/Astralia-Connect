@@ -12,18 +12,18 @@ export const DEFAULT_DATABASE: SiteDatabase = {
   settings: {
     siteName: 'Astralia Connect',
     tagline: 'ศูนย์รวมมอด อัพเดทโปรแกรม โฆษณา สารานุกรม และบทความ',
-    heroBadge: 'Astralia Connect · GitHub Pages Portal',
-    heroTitle: 'Astralia Connect',
+    heroBadge: 'Astralia Connect · ศูนย์รวมมอด โปรแกรม สารานุกรม และบทความ',
+    heroTitle: 'ยินดีต้อนรับสู่ Astralia Connect',
     heroSubtitle:
-      'ศูนย์รวมมอด อัพเดทโปรแกรม สารานุกรม บทความ และข้อมูลชุมชน — จัดการเนื้อหาทั้งหมดได้จากแผงผู้ดูแลระบบบนเว็บ',
+      'เว็บไซต์ศูนย์รวมมอด อัพเดทโปรแกรมและเครื่องมือ โฆษณาประชาสัมพันธ์ สารานุกรม บทความ และเนื้อหาชุมชน ครบจบในที่เดียว',
     footerDescription:
-      'Astralia Connect — แพลตฟอร์มโฮสต์บน GitHub Pages สำหรับอัพโหลดมอด อัพเดทโปรแกรม โฆษณา สารานุกรม และบทความ',
+      'Astralia Connect — เว็บไซต์ศูนย์รวมมอด อัพเดทโปรแกรม สารานุกรม บทความ และชุมชนออนไลน์',
     githubOwner: 'FyodorAndorov',
     githubRepo: 'Astralia-Connect',
     githubBranch: 'main',
     githubDataPath: 'public/data',
     githubUploadPath: 'public/uploads',
-    discordUrl: '',
+    discordUrl: 'https://discord.gg/6DVnT8fMHA',
     githubOrgUrl: 'https://github.com/FyodorAndorov/Astralia-Connect',
     contactEmail: 'fyodorandorov1@gmail.com',
     adminPasscodeHash: DEFAULT_ADMIN_PASSCODE_HASH,
@@ -42,4 +42,5 @@ export const DEFAULT_DATABASE: SiteDatabase = {
   faqs: [],
   statuses: [],
   announcements: [],
+  customSections: [],
 };

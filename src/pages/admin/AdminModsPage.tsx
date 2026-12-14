@@ -17,7 +17,7 @@ import { ImageUploaderField } from '../../components/admin/ImageUploaderField';
 import { MarkdownEditor } from '../../components/admin/MarkdownEditor';
 import { useApp } from '../../context/AppContext';
 import type { ModItem, ModVersion, PublishStatus } from '../../types/content';
-import { fileToBase64, hashFileSha256 } from '../../utils/crypto';
+import { compressImageFile, fileToBase64, hashFileSha256 } from '../../utils/crypto';
 import { formatBytes, formatNumber, generateId, resolveAssetUrl, slugify } from '../../utils/format';
 
 function createEmptyMod(): ModItem {
@@ -28,6 +28,7 @@ function createEmptyMod(): ModItem {
     title: '',
     tagline: '',
     description: '',
+    gameName: '',
     category: '',
     tags: [],
     author: '',
@@ -104,8 +105,8 @@ export const AdminModsPage: React.FC = () => {
       let downloadUrl = current.downloadUrl;
       let uploadedPath: string | undefined;
 
-      // Queue small files (<= 4MB) directly for GitHub commit; larger files guide to GitHub Releases
-      if (file.size <= 4 * 1024 * 1024) {
+      // Direct storage upload up to 15MB; larger files can use any external download link
+      if (file.size <= 15 * 1024 * 1024) {
         const base64 = await fileToBase64(file);
         const uploadRoot = (db.settings.githubUploadPath || 'public/uploads').replace(/^\/|\/$/g, '');
         const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -118,10 +119,10 @@ export const AdminModsPage: React.FC = () => {
           sizeBytes: file.size,
         });
         downloadUrl = `./uploads/mods/${cleanName}`;
-        notify(`คำนวณ SHA-256 และคิวไฟล์ ${cleanName} (${formatBytes(file.size)}) เพื่ออัพโหลดขึ้น GitHub แล้ว`);
+        notify(`เตรียมไฟล์ ${cleanName} (${formatBytes(file.size)}) พร้อมคำนวณ SHA-256 แล้ว`);
       } else {
         notify(
-          `คำนวณ SHA-256 และขนาดไฟล์ (${formatBytes(file.size)}) สำเร็จ! เนื่องจากไฟล์ใหญ่กว่า 4MB แนะนำให้อัพโหลดบน GitHub Releases แล้ววางลิงก์ดาวน์โหลด`,
+          `คำนวณขนาดไฟล์ (${formatBytes(file.size)}) และ SHA-256 สำเร็จ! สำหรับไฟล์ใหญ่กว่า 15MB ให้วางลิงก์ดาวน์โหลดภายนอก (เช่น Google Drive / MediaFire / ลิงก์ตรง)`,
           'info'
         );
       }
@@ -170,18 +171,41 @@ export const AdminModsPage: React.FC = () => {
     setEditing(null);
   };
 
+  const handleAddScreenshot = async (file: File) => {
+    if (!editing || !file.type.startsWith('image/')) return;
+    try {
+      const compressed = await compressImageFile(file);
+      const ext = compressed.mimeType.includes('png') ? 'png' : compressed.mimeType.includes('webp') ? 'webp' : 'jpg';
+      const fileName = `shot-${Date.now().toString(36)}.${ext}`;
+      const uploadRoot = (db.settings.githubUploadPath || 'public/uploads').replace(/^\/|\/$/g, '');
+      addPendingUpload({
+        path: `${uploadRoot}/mods/${fileName}`,
+        fileName,
+        base64Content: compressed.base64,
+        mimeType: compressed.mimeType,
+        sizeBytes: compressed.sizeBytes,
+        previewDataUrl: compressed.dataUrl,
+        publicRelativeUrl: `./uploads/mods/${fileName}`,
+      });
+      setEditing({ ...editing, screenshots: [...editing.screenshots, compressed.dataUrl] });
+      notify('เพิ่มภาพตัวอย่างมอดแล้ว');
+    } catch {
+      notify('ไม่สามารถเพิ่มภาพตัวอย่างได้', 'error');
+    }
+  };
+
   const addVersion = () => {
     if (!editing) return;
     const newVer: ModVersion = {
       id: generateId('ver'),
       version: '1.1.0',
       releaseDate: new Date().toISOString().slice(0, 10),
-      changelog: 'ปรับปรุงความเสถียรและเพิ่มฟีเจอร์ใหม่',
-      fileName: `${editing.slug || 'mod'}-v1.1.0.zip`,
+      changelog: '',
+      fileName: '',
       fileSizeBytes: 0,
       sha256: '',
       downloadUrl: '',
-      gameVersion: 'Core 3.2',
+      gameVersion: '',
       isLatest: true,
       downloads: 0,
     };
@@ -386,7 +410,32 @@ export const AdminModsPage: React.FC = () => {
                         slug: editing.slug || slugify(e.target.value),
                       })
                     }
-                    placeholder="เช่น Astralia Crystal HUD"
+                    placeholder="เช่น AstraThai EU4"
+                    className="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm dark:border-sky-800 dark:bg-[#08152C] dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">
+                    เกม / โปรแกรมที่ใช้มอดนี้
+                  </label>
+                  <input
+                    type="text"
+                    value={editing.gameName || ''}
+                    onChange={(e) => setEditing({ ...editing, gameName: e.target.value })}
+                    placeholder="เช่น Europa Universalis IV, Minecraft, HOI4"
+                    className="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm dark:border-sky-800 dark:bg-[#08152C] dark:text-white"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">คำโปรยสั้น (Tagline)</label>
+                  <input
+                    type="text"
+                    value={editing.tagline}
+                    onChange={(e) => setEditing({ ...editing, tagline: e.target.value })}
+                    placeholder="สรุปจุดเด่นของมอดใน 1 ประโยค..."
                     className="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm dark:border-sky-800 dark:bg-[#08152C] dark:text-white"
                   />
                 </div>
@@ -396,21 +445,10 @@ export const AdminModsPage: React.FC = () => {
                     type="text"
                     value={editing.slug}
                     onChange={(e) => setEditing({ ...editing, slug: slugify(e.target.value) })}
-                    placeholder="astralia-crystal-hud"
+                    placeholder="ตั้งอัตโนมัติจากชื่อมอด"
                     className="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 font-mono text-sm dark:border-sky-800 dark:bg-[#08152C] dark:text-white"
                   />
                 </div>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">คำโปรยสั้น (Tagline)</label>
-                <input
-                  type="text"
-                  value={editing.tagline}
-                  onChange={(e) => setEditing({ ...editing, tagline: e.target.value })}
-                  placeholder="สรุปจุดเด่นของมอดใน 1 ประโยค..."
-                  className="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm dark:border-sky-800 dark:bg-[#08152C] dark:text-white"
-                />
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
@@ -488,6 +526,50 @@ export const AdminModsPage: React.FC = () => {
                 onChange={(url) => setEditing({ ...editing, coverImage: url })}
                 folder="mods"
               />
+
+              {/* SCREENSHOTS GALLERY MANAGER */}
+              <div className="space-y-2 rounded-2xl border border-sky-200/80 bg-sky-50/30 p-4 dark:border-sky-800/80 dark:bg-[#09162E]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold text-blue-800 dark:text-sky-300">
+                    ภาพตัวอย่างเพิ่มเติม (Screenshots — {editing.screenshots.length})
+                  </span>
+                  <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-sky-500 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-sky-600">
+                    <Plus className="h-3.5 w-3.5" />
+                    เพิ่มภาพตัวอย่าง
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) handleAddScreenshot(f);
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                </div>
+                {editing.screenshots.length > 0 && (
+                  <div className="grid grid-cols-2 gap-2.5 pt-1 sm:grid-cols-4">
+                    {editing.screenshots.map((shot, si) => (
+                      <div key={si} className="relative aspect-video overflow-hidden rounded-xl border border-sky-200 dark:border-sky-800">
+                        <img src={resolveAssetUrl(shot)} alt="" className="h-full w-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEditing({
+                              ...editing,
+                              screenshots: editing.screenshots.filter((_, idx) => idx !== si),
+                            })
+                          }
+                          className="absolute right-1 top-1 rounded-full bg-slate-950/75 p-1 text-white hover:bg-rose-600"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
 
               {/* VERSIONS & FILE UPLOADER */}
               <div className="space-y-3 rounded-2xl border border-sky-200 bg-sky-50/40 p-4 dark:border-sky-800/80 dark:bg-[#09162E]">
@@ -615,7 +697,7 @@ export const AdminModsPage: React.FC = () => {
                             next[idx] = { ...ver, downloadUrl: e.target.value };
                             setEditing({ ...editing, versions: next });
                           }}
-                          placeholder="ลิงก์ดาวน์โหลด (GitHub Release URL หรือ ./uploads/mods/...)"
+                          placeholder="ลิงก์ดาวน์โหลดตรง (Google Drive, MediaFire, เว็บฝากไฟล์ หรืออัพโหลดไฟล์ด้านบน)"
                           className="rounded-lg border border-sky-200 px-3 py-1.5 text-xs dark:border-sky-800 dark:bg-[#08152C]"
                         />
                       </div>
@@ -669,13 +751,13 @@ export const AdminModsPage: React.FC = () => {
                 <div className="space-y-3">
                   <div>
                     <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">
-                      ลิงก์ซอร์สโค้ด GitHub (ไม่บังคับ)
+                      ลิงก์ต้นทาง / หน้ารายละเอียดเพิ่มเติม (ไม่บังคับ)
                     </label>
                     <input
                       type="url"
                       value={editing.repoUrl || ''}
                       onChange={(e) => setEditing({ ...editing, repoUrl: e.target.value })}
-                      placeholder="https://github.com/..."
+                      placeholder="https://..."
                       className="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2 text-xs dark:border-sky-800 dark:bg-[#08152C] dark:text-white"
                     />
                   </div>

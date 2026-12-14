@@ -3,20 +3,24 @@ import {
   Activity,
   Compass,
   Edit3,
+  FilePlus2,
   HelpCircle,
   Megaphone,
   Plus,
   Trash2,
   X,
 } from 'lucide-react';
+import { ImageUploaderField } from '../../components/admin/ImageUploaderField';
+import { MarkdownEditor } from '../../components/admin/MarkdownEditor';
 import { useApp } from '../../context/AppContext';
 import type {
   CommunityResource,
   CustomAnnouncement,
+  CustomSectionItem,
   FaqItem,
   ServiceStatusItem,
 } from '../../types/content';
-import { generateId } from '../../utils/format';
+import { generateId, slugify } from '../../utils/format';
 
 export const AdminHubPage: React.FC = () => {
   const {
@@ -29,9 +33,12 @@ export const AdminHubPage: React.FC = () => {
     deleteFaq,
     upsertStatus,
     deleteStatus,
+    upsertCustomSection,
+    deleteCustomSection,
   } = useApp();
 
-  const [tab, setTab] = useState<'announcements' | 'resources' | 'faqs' | 'statuses'>('announcements');
+  const [tab, setTab] = useState<'custom' | 'announcements' | 'resources' | 'faqs' | 'statuses'>('custom');
+  const [editSec, setEditSec] = useState<CustomSectionItem | null>(null);
   const [editAnn, setEditAnn] = useState<CustomAnnouncement | null>(null);
   const [editRes, setEditRes] = useState<CommunityResource | null>(null);
   const [editFaq, setEditFaq] = useState<FaqItem | null>(null);
@@ -52,8 +59,9 @@ export const AdminHubPage: React.FC = () => {
       {/* Section Tabs */}
       <div className="flex flex-wrap gap-2">
         {[
+          { id: 'custom', label: `เนื้อหาอิสระ/อื่นๆ (${(db.customSections || []).length})`, icon: FilePlus2 },
           { id: 'announcements', label: `ประกาศ (${db.announcements.length})`, icon: Megaphone },
-          { id: 'resources', label: `ทรัพยากร/เครื่องมือ (${db.resources.length})`, icon: Compass },
+          { id: 'resources', label: `ทรัพยากร/ลิงก์ (${db.resources.length})`, icon: Compass },
           { id: 'faqs', label: `คำถาม FAQ (${db.faqs.length})`, icon: HelpCircle },
           { id: 'statuses', label: `สถานะระบบ (${db.statuses.length})`, icon: Activity },
         ].map((t) => {
@@ -75,6 +83,70 @@ export const AdminHubPage: React.FC = () => {
           );
         })}
       </div>
+
+      {/* CUSTOM EXTRA SECTIONS TAB */}
+      {tab === 'custom' && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              สร้างหัวข้อหรือหน้าเนื้อหาอิสระใดก็ได้ เช่น กฎชุมชน, กิจกรรม, เกี่ยวกับเรา, แจกไฟล์เสริม หรือตารางอัพเดท
+            </p>
+            <button
+              type="button"
+              onClick={() =>
+                setEditSec({
+                  id: generateId('sec'),
+                  slug: '',
+                  title: '',
+                  badge: 'ข้อมูลเพิ่มเติม',
+                  summary: '',
+                  content: '',
+                  coverImage: '',
+                  active: true,
+                  updatedAt: new Date().toISOString().slice(0, 10),
+                })
+              }
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-white"
+            >
+              <Plus className="h-4 w-4" /> เพิ่มเนื้อหาอิสระ
+            </button>
+          </div>
+
+          {(db.customSections || []).length === 0 && (
+            <div className="rounded-2xl border border-dashed border-sky-200 bg-white py-10 text-center text-xs text-slate-500 dark:border-sky-800 dark:bg-[#0D1E3B] dark:text-slate-400">
+              ยังไม่มีเนื้อหาอิสระ — กด &ldquo;เพิ่มเนื้อหาอิสระ&rdquo; เพื่อสร้างหน้าหรือหัวข้อเพิ่มเติมตามต้องการ
+            </div>
+          )}
+
+          {(db.customSections || []).map((sec) => (
+            <div
+              key={sec.id}
+              className="flex items-start justify-between gap-4 rounded-2xl border border-sky-100 bg-white p-4 dark:border-sky-900/70 dark:bg-[#0D1E3B]"
+            >
+              <div>
+                <div className="flex items-center gap-2 text-xs">
+                  {sec.badge && (
+                    <span className="rounded bg-sky-100 px-2 py-0.5 font-bold text-blue-700 dark:bg-sky-900/70 dark:text-sky-300">
+                      {sec.badge}
+                    </span>
+                  )}
+                  <span className="text-slate-400">{sec.updatedAt}</span>
+                </div>
+                <div className="mt-1 text-sm font-extrabold">{sec.title}</div>
+                {sec.summary && <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{sec.summary}</p>}
+              </div>
+              <div className="flex gap-1">
+                <button type="button" onClick={() => setEditSec({ ...sec })} className="p-2 text-blue-600 dark:text-sky-300">
+                  <Edit3 className="h-4 w-4" />
+                </button>
+                <button type="button" onClick={() => deleteCustomSection(sec.id)} className="p-2 text-rose-500">
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* ANNOUNCEMENTS TAB */}
       {tab === 'announcements' && (
@@ -294,6 +366,74 @@ export const AdminHubPage: React.FC = () => {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* CUSTOM SECTION MODAL */}
+      {editSec && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/60 p-4 py-8 backdrop-blur-sm">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              upsertCustomSection({
+                ...editSec,
+                slug: editSec.slug || slugify(editSec.title),
+                updatedAt: new Date().toISOString().slice(0, 10),
+              });
+              setEditSec(null);
+            }}
+            className="w-full max-w-4xl space-y-4 rounded-3xl border border-sky-200 bg-white p-6 dark:border-sky-800 dark:bg-[#0D1E3B]"
+          >
+            <div className="flex justify-between">
+              <h2 className="text-lg font-extrabold">จัดการเนื้อหาอิสระ / อื่นๆ</h2>
+              <button type="button" onClick={() => setEditSec(null)}><X className="h-5 w-5" /></button>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <input
+                required
+                value={editSec.title}
+                onChange={(e) => setEditSec({ ...editSec, title: e.target.value })}
+                placeholder="ชื่อหัวข้อ เช่น กฎชุมชน / ตารางกิจกรรม *"
+                className="sm:col-span-2 rounded-xl border border-sky-200 px-3 py-2 text-sm dark:border-sky-800 dark:bg-[#08152C]"
+              />
+              <input
+                value={editSec.badge}
+                onChange={(e) => setEditSec({ ...editSec, badge: e.target.value })}
+                placeholder="ป้ายหมวด เช่น กิจกรรม"
+                className="rounded-xl border border-sky-200 px-3 py-2 text-xs dark:border-sky-800 dark:bg-[#08152C]"
+              />
+            </div>
+            <input
+              value={editSec.summary}
+              onChange={(e) => setEditSec({ ...editSec, summary: e.target.value })}
+              placeholder="คำอธิบายสั้น (ไม่บังคับ)"
+              className="w-full rounded-xl border border-sky-200 px-3 py-2 text-xs dark:border-sky-800 dark:bg-[#08152C]"
+            />
+            <ImageUploaderField
+              label="รูปหน้าปก (ไม่บังคับ)"
+              value={editSec.coverImage || ''}
+              onChange={(url) => setEditSec({ ...editSec, coverImage: url })}
+              folder="hub"
+            />
+            <MarkdownEditor
+              label="เนื้อหา (รองรับ Markdown เต็มรูปแบบ)"
+              value={editSec.content}
+              onChange={(val) => setEditSec({ ...editSec, content: val })}
+              minHeight="min-h-[220px]"
+            />
+            <label className="inline-flex items-center gap-2 text-xs font-bold">
+              <input
+                type="checkbox"
+                checked={editSec.active}
+                onChange={(e) => setEditSec({ ...editSec, active: e.target.checked })}
+              />
+              เปิดแสดงผลในหน้า &ldquo;อื่นๆ &amp; ชุมชน&rdquo;
+            </label>
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setEditSec(null)} className="rounded-xl border px-4 py-2 text-xs font-bold">ยกเลิก</button>
+              <button type="submit" className="rounded-xl bg-blue-700 px-5 py-2 text-xs font-bold text-white">บันทึกเนื้อหา</button>
+            </div>
+          </form>
         </div>
       )}
 

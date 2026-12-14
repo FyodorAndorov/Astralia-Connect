@@ -4,8 +4,6 @@ import {
   CheckCircle2,
   Download,
   Edit3,
-  GitBranch,
-  Loader2,
   Plus,
   Sparkles,
   Trash2,
@@ -13,7 +11,6 @@ import {
 } from 'lucide-react';
 import { MarkdownEditor } from '../../components/admin/MarkdownEditor';
 import { useApp } from '../../context/AppContext';
-import { createGitHubRelease } from '../../services/githubSync';
 import type {
   ChangelogEntry,
   ChangelogType,
@@ -22,7 +19,7 @@ import type {
   ReleaseChannel,
   SoftwareUpdate,
 } from '../../types/content';
-import { hashFileSha256 } from '../../utils/crypto';
+import { fileToBase64, hashFileSha256 } from '../../utils/crypto';
 import { formatBytes, generateId, slugify } from '../../utils/format';
 
 function createEmptyUpdate(): SoftwareUpdate {
@@ -56,11 +53,10 @@ function createEmptyUpdate(): SoftwareUpdate {
 }
 
 export const AdminUpdatesPage: React.FC = () => {
-  const { db, upsertUpdate, deleteUpdate, githubConfig, notify } = useApp();
+  const { db, upsertUpdate, deleteUpdate, addPendingUpload, notify } = useApp();
   const [searchParams, setSearchParams] = useSearchParams();
   const [editing, setEditing] = useState<SoftwareUpdate | null>(null);
   const [highlightsText, setHighlightsText] = useState('');
-  const [creatingRelease, setCreatingRelease] = useState(false);
 
   useEffect(() => {
     if (searchParams.get('new') === '1') {
@@ -94,50 +90,37 @@ export const AdminUpdatesPage: React.FC = () => {
     setEditing(null);
   };
 
-  const handleCreateGitHubRelease = async () => {
-    if (!editing) return;
-    if (!githubConfig.owner || !githubConfig.repo || !githubConfig.token) {
-      notify('กรุณาเชื่อมต่อ GitHub Token ในหน้า "ซิงค์ & เผยแพร่ GitHub" ก่อน', 'error');
-      return;
-    }
-    setCreatingRelease(true);
-    try {
-      const body = [
-        editing.summary,
-        '',
-        '### Changelog',
-        ...editing.changelog.map((c) => `- **[${c.type.toUpperCase()}]** ${c.text}`),
-        '',
-        editing.notes,
-      ].join('\n');
-
-      const res = await createGitHubRelease(githubConfig, {
-        tagName: editing.version.startsWith('v') ? editing.version : `v${editing.version}`,
-        name: editing.title || `${editing.productName} v${editing.version}`,
-        body,
-        prerelease: editing.channel === 'beta' || editing.channel === 'alpha',
-      });
-      setEditing({ ...editing, releaseUrl: res.html_url });
-      notify(`สร้าง GitHub Release ${res.tag_name} เรียบร้อยแล้ว!`);
-    } catch (err) {
-      notify(err instanceof Error ? err.message : 'สร้าง GitHub Release ไม่สำเร็จ', 'error');
-    } finally {
-      setCreatingRelease(false);
-    }
-  };
-
   const hashArtifactFile = async (file: File, idx: number) => {
     if (!editing) return;
     const sha = await hashFileSha256(file);
     const next = [...editing.downloads];
+    let url = next[idx].url;
+
+    if (file.size <= 15 * 1024 * 1024) {
+      const base64 = await fileToBase64(file);
+      const uploadRoot = (db.settings.githubUploadPath || 'public/uploads').replace(/^\/|\/$/g, '');
+      const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      addPendingUpload({
+        path: `${uploadRoot}/updates/${cleanName}`,
+        fileName: cleanName,
+        base64Content: base64,
+        mimeType: file.type || 'application/octet-stream',
+        sizeBytes: file.size,
+      });
+      url = `./uploads/updates/${cleanName}`;
+      notify(`เตรียมไฟล์ ${cleanName} (${formatBytes(file.size)}) พร้อม SHA-256 เรียบร้อยแล้ว`);
+    } else {
+      notify(`คำนวณขนาด (${formatBytes(file.size)}) และ SHA-256 แล้ว — ไฟล์ใหญ่กว่า 15MB ให้วางลิงก์ดาวน์โหลดภายนอก`, 'info');
+    }
+
     next[idx] = {
       ...next[idx],
       fileName: file.name,
       fileSizeBytes: file.size,
       sha256: sha,
+      url,
     };
     setEditing({ ...editing, downloads: next });
-    notify(`คำนวณ SHA-256 สำหรับ ${file.name} สำเร็จ`);
   };
 
   return (
@@ -149,7 +132,7 @@ export const AdminUpdatesPage: React.FC = () => {
             จัดการอัพเดทโปรแกรม &amp; Releases ({db.updates.length})
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            สร้าง Changelog แบบแยกป้ายหมวดหมู่ จัดการลิงก์ดาวน์โหลดหลายระบบปฏิบัติการ และสร้าง GitHub Release ได้ทันที
+            ประกาศเวอร์ชันใหม่สำหรับโปรแกรมหรือเครื่องมือต่างๆ พร้อม Changelog แยกหมวดและไฟล์ดาวน์โหลดหลายระบบปฏิบัติการ
           </p>
         </div>
         <button
@@ -287,7 +270,7 @@ export const AdminUpdatesPage: React.FC = () => {
                     required
                     value={editing.title}
                     onChange={(e) => setEditing({ ...editing, title: e.target.value })}
-                    placeholder="เช่น Astralia Connect Launcher v3.3.0 — เร็วกว่าเดิม 2 เท่า"
+                    placeholder="เช่น โปรแกรมช่วยแปลภาษา v2.0 — รองรับไฟล์รูปแบบใหม่"
                     className="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2 text-sm dark:border-sky-800 dark:bg-[#08152C]"
                   />
                 </div>
@@ -428,7 +411,7 @@ export const AdminUpdatesPage: React.FC = () => {
                         }}
                         className="rounded-lg border border-sky-200 px-2.5 py-1.5 text-xs font-bold dark:border-sky-800 dark:bg-[#08152C]"
                       >
-                        {(['Windows', 'macOS', 'Linux', 'Portable', 'Web', 'Source'] as const).map((p) => (
+                        {(['Windows', 'macOS', 'Linux', 'Android', 'Portable', 'Web', 'Source'] as const).map((p) => (
                           <option key={p} value={p}>{p}</option>
                         ))}
                       </select>
@@ -487,7 +470,7 @@ export const AdminUpdatesPage: React.FC = () => {
                           next[idx] = { ...dl, url: e.target.value };
                           setEditing({ ...editing, downloads: next });
                         }}
-                        placeholder="URL ดาวน์โหลด (GitHub Releases URL)"
+                        placeholder="ลิงก์ดาวน์โหลดตรง (หรืออัพโหลดไฟล์ด้านบนสำหรับไฟล์ไม่เกิน 15MB)"
                         className="rounded-lg border border-sky-200 px-2.5 py-1.5 text-xs dark:border-sky-800 dark:bg-[#08152C]"
                       />
                       <input
@@ -506,26 +489,15 @@ export const AdminUpdatesPage: React.FC = () => {
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50/40 p-4 dark:border-sky-800 dark:bg-[#09162E]">
-                <div className="flex-1">
-                  <label className="mb-1 block text-xs font-bold">ลิงก์ GitHub Release</label>
-                  <input
-                    type="url"
-                    value={editing.releaseUrl || ''}
-                    onChange={(e) => setEditing({ ...editing, releaseUrl: e.target.value })}
-                    placeholder="https://github.com/owner/repo/releases/tag/v3.3.0"
-                    className="w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-xs dark:border-sky-800 dark:bg-[#0D1E3B]"
-                  />
-                </div>
-                <button
-                  type="button"
-                  disabled={creatingRelease}
-                  onClick={handleCreateGitHubRelease}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 dark:bg-sky-500 dark:text-slate-950"
-                >
-                  {creatingRelease ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <GitBranch className="h-3.5 w-3.5" />}
-                  สร้าง GitHub Release ทันที
-                </button>
+              <div>
+                <label className="mb-1 block text-xs font-bold">ลิงก์หน้าเผยแพร่ / ดาวน์โหลดเพิ่มเติม (ไม่บังคับ)</label>
+                <input
+                  type="url"
+                  value={editing.releaseUrl || ''}
+                  onChange={(e) => setEditing({ ...editing, releaseUrl: e.target.value })}
+                  placeholder="https://..."
+                  className="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2 text-xs dark:border-sky-800 dark:bg-[#08152C]"
+                />
               </div>
 
               <div className="flex flex-wrap items-center gap-6">
