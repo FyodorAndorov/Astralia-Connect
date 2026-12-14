@@ -88,7 +88,28 @@ test('rewriteDatabaseUploadUrls replaces base64 preview URLs with clean relative
   const dbPath = path.join(rootDir, 'public', 'data', 'database.json');
   const db = JSON.parse(fs.readFileSync(dbPath, 'utf8'));
   const fakeDataUrl = 'data:image/webp;base64,UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA=';
-  db.mods[0].coverImage = fakeDataUrl;
+  db.mods.push({
+    id: 'mod-test',
+    slug: 'mod-test',
+    title: 'Test Mod',
+    tagline: '',
+    description: '',
+    category: 'General',
+    tags: [],
+    author: 'Admin',
+    license: 'MIT',
+    compatibility: [],
+    requirements: [],
+    coverImage: fakeDataUrl,
+    screenshots: [],
+    versions: [],
+    downloads: 0,
+    likes: 0,
+    status: 'published',
+    featured: false,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  });
 
   const rewritten = rewriteDatabaseUploadUrls(db, [
     {
@@ -108,41 +129,28 @@ test('rewriteDatabaseUploadUrls replaces base64 preview URLs with clean relative
   assert.equal(db.mods[0].coverImage, fakeDataUrl, 'original object should remain unchanged');
 });
 
-test('Seeded static GitHub Pages JSON, workflow, and all referenced image assets exist', () => {
+test('Seeded static GitHub Pages JSON is cleanly blank and all required files exist', () => {
   const dbPath = path.join(rootDir, 'public', 'data', 'database.json');
   assert.ok(fs.existsSync(dbPath), 'public/data/database.json should exist');
   const db = JSON.parse(fs.readFileSync(dbPath, 'utf8'));
-  assert.ok(Array.isArray(db.mods) && db.mods.length >= 4);
-  assert.ok(Array.isArray(db.updates) && db.updates.length >= 3);
-  assert.ok(Array.isArray(db.ads) && db.ads.length >= 4);
-  assert.ok(Array.isArray(db.encyclopedia) && db.encyclopedia.length >= 5);
-  assert.ok(Array.isArray(db.articles) && db.articles.length >= 4);
+  assert.deepEqual(db.mods, []);
+  assert.deepEqual(db.updates, []);
+  assert.deepEqual(db.ads, []);
+  assert.deepEqual(db.encyclopediaCategories, []);
+  assert.deepEqual(db.encyclopedia, []);
+  assert.deepEqual(db.articles, []);
+  assert.deepEqual(db.resources, []);
+  assert.deepEqual(db.faqs, []);
+  assert.deepEqual(db.statuses, []);
+  assert.deepEqual(db.announcements, []);
   assert.equal(db.settings.adminPasscodeHash, DEFAULT_ADMIN_PASSCODE_HASH);
-
-  // Verify every relative image path referenced in database.json exists in public/
-  const imagePaths = new Set();
-  for (const m of db.mods) {
-    if (m.coverImage?.startsWith('./')) imagePaths.add(m.coverImage);
-    for (const s of m.screenshots || []) {
-      if (s?.startsWith('./')) imagePaths.add(s);
-    }
-  }
-  for (const a of db.articles) {
-    if (a.coverImage?.startsWith('./')) imagePaths.add(a.coverImage);
-  }
-  for (const ad of db.ads) {
-    if (ad.imageUrl?.startsWith('./')) imagePaths.add(ad.imageUrl);
-  }
-  for (const rel of imagePaths) {
-    const full = path.join(rootDir, 'public', rel.replace(/^\.\//, ''));
-    assert.ok(fs.existsSync(full), `Referenced image missing: ${rel}`);
-  }
 
   // Verify required GitHub Pages deployment files
   assert.ok(fs.existsSync(path.join(rootDir, '.github', 'workflows', 'deploy.yml')));
   assert.ok(fs.existsSync(path.join(rootDir, 'public', '.nojekyll')));
   assert.ok(fs.existsSync(path.join(rootDir, 'public', '404.html')));
   assert.ok(fs.existsSync(path.join(rootDir, 'public', 'favicon.svg')));
+  assert.ok(fs.existsSync(path.join(rootDir, 'public', 'images', 'hero-astralia.jpg')));
   assert.ok(fs.existsSync(path.join(rootDir, 'README.md')));
   assert.ok(fs.existsSync(path.join(rootDir, 'LICENSE')));
 });

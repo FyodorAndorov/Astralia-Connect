@@ -232,8 +232,8 @@ export const VisitorLayout: React.FC = () => {
               <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-400">
                 <li><Link to="/admin" className="hover:text-sky-600 dark:hover:text-sky-300">แผงควบคุมผู้ดูแลระบบ (CMS)</Link></li>
                 <li><Link to="/admin/github" className="hover:text-sky-600 dark:hover:text-sky-300">ศูนย์ซิงค์ GitHub Pages</Link></li>
-                <li><Link to="/encyclopedia/github-pages-cms" className="hover:text-sky-600 dark:hover:text-sky-300">คู่มือการโฮสต์บน GitHub</Link></li>
-                <li><Link to="/encyclopedia/sha256-integrity" className="hover:text-sky-600 dark:hover:text-sky-300">การตรวจสอบ SHA-256</Link></li>
+                <li><Link to="/admin/mods" className="hover:text-sky-600 dark:hover:text-sky-300">อัพโหลด &amp; จัดการมอด</Link></li>
+                <li><Link to="/admin/settings" className="hover:text-sky-600 dark:hover:text-sky-300">ตั้งค่าเว็บไซต์</Link></li>
               </ul>
             </div>
           </div>

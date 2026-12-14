@@ -33,11 +33,11 @@ export const AdminEncyclopediaPage: React.FC = () => {
       subtitle: '',
       categoryId: db.encyclopediaCategories[0]?.id || '',
       summary: '',
-      content: '## ภาพรวม\n\nเขียนเนื้อหาสารานุกรมที่นี่ สามารถลิงก์ไปยังหัวข้ออื่นด้วย `[[slug|ชื่อหัวข้อ]]`',
-      infobox: [{ label: 'หมวดหมู่', value: '' }],
+      content: '',
+      infobox: [],
       tags: [],
       relatedSlugs: [],
-      author: 'Astralia Archivist',
+      author: '',
       status: 'published',
       featured: false,
       views: 0,
@@ -175,6 +175,11 @@ export const AdminEncyclopediaPage: React.FC = () => {
 
       {tab === 'entries' ? (
         <div className="space-y-3">
+          {filteredEntries.length === 0 && (
+            <div className="rounded-2xl border border-dashed border-sky-200 bg-white py-12 text-center text-xs text-slate-500 dark:border-sky-800 dark:bg-[#0D1E3B] dark:text-slate-400">
+              ยังไม่มีหัวข้อสารานุกรม — แนะนำให้เพิ่มหมวดหมู่ก่อน แล้วกดปุ่ม &ldquo;เพิ่มหัวข้อสารานุกรม&rdquo; ด้านบน
+            </div>
+          )}
           {filteredEntries.map((entry) => {
             const cat = db.encyclopediaCategories.find((c) => c.id === entry.categoryId);
             return (
@@ -227,6 +232,11 @@ export const AdminEncyclopediaPage: React.FC = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {db.encyclopediaCategories.length === 0 && (
+            <div className="col-span-full rounded-2xl border border-dashed border-sky-200 bg-white py-12 text-center text-xs text-slate-500 dark:border-sky-800 dark:bg-[#0D1E3B] dark:text-slate-400">
+              ยังไม่มีหมวดหมู่สารานุกรม — กดปุ่ม &ldquo;เพิ่มหมวดหมู่&rdquo; ด้านบนเพื่อเริ่มต้น
+            </div>
+          )}
           {db.encyclopediaCategories.map((cat) => (
             <div
               key={cat.id}

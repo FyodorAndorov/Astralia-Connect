@@ -7,6 +7,7 @@ import {
   Eye,
   FileText,
   Heart,
+  Plus,
   Search,
   Sparkles,
 } from 'lucide-react';
@@ -15,7 +16,7 @@ import { useApp } from '../context/AppContext';
 import { formatNumber, formatThaiDate, resolveAssetUrl } from '../utils/format';
 
 export const ArticlesPage: React.FC = () => {
-  const { db, lang, isBookmarked, toggleBookmark } = useApp();
+  const { db, lang, isAdmin, isBookmarked, toggleBookmark } = useApp();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
@@ -172,6 +173,28 @@ export const ArticlesPage: React.FC = () => {
       </div>
 
       {/* Articles Grid */}
+      {filtered.length === 0 ? (
+        <div className="rounded-3xl border border-dashed border-sky-200 bg-white px-6 py-16 text-center dark:border-sky-800 dark:bg-[#0D1E3B]">
+          <FileText className="mx-auto mb-3 h-10 w-10 text-sky-300 dark:text-sky-700" />
+          <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+            {published.length === 0 ? 'ยังไม่มีบทความในขณะนี้' : 'ไม่พบบทความที่ตรงกับการค้นหา'}
+          </h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            {published.length === 0
+              ? 'เริ่มเขียนบทความหรือคู่มือแรกของคุณได้ในแผงผู้ดูแลระบบ'
+              : 'ลองล้างตัวกรองหรือค้นหาด้วยคำอื่น'}
+          </p>
+          {published.length === 0 && (
+            <Link
+              to={isAdmin ? '/admin/articles?new=1' : '/admin'}
+              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-5 py-2.5 text-xs font-bold text-white hover:bg-sky-600"
+            >
+              <Plus className="h-4 w-4" />
+              เขียนบทความแรก
+            </Link>
+          )}
+        </div>
+      ) : (
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {filtered.map((art) => {
           const saved = isBookmarked('articles', art.id);
@@ -181,12 +204,18 @@ export const ArticlesPage: React.FC = () => {
               className="group relative flex flex-col overflow-hidden rounded-2xl border border-sky-100 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-xl dark:border-sky-900/70 dark:bg-[#0D1E3B]"
             >
               <Link to={`/articles/${art.slug}`} className="relative aspect-[16/10] overflow-hidden bg-sky-50 dark:bg-slate-900">
+                {art.coverImage ? (
                 <img
                   src={resolveAssetUrl(art.coverImage)}
                   alt={art.title}
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   loading="lazy"
                 />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-sky-100 to-blue-100 dark:from-sky-950 dark:to-blue-950">
+                    <FileText className="h-10 w-10 text-sky-400" />
+                  </div>
+                )}
                 <span className="absolute left-3 top-3 rounded-lg bg-white/92 px-2.5 py-1 text-[11px] font-bold text-blue-700 backdrop-blur-sm dark:bg-[#091833]/90 dark:text-sky-300">
                   {art.category}
                 </span>
@@ -241,6 +270,7 @@ export const ArticlesPage: React.FC = () => {
           );
         })}
       </div>
+      )}
 
       <div className="mt-12">
         <AdBanner slot="article-inline" />

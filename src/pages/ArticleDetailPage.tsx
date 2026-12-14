@@ -104,13 +104,15 @@ export const ArticleDetailPage: React.FC = () => {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           <article className="space-y-8 lg:col-span-8">
             <div className="overflow-hidden rounded-3xl border border-sky-100 bg-white shadow-xs dark:border-sky-900/70 dark:bg-[#0D1E3B]">
-              <div className="aspect-[16/8.5] overflow-hidden bg-sky-50 dark:bg-slate-900">
-                <img
-                  src={resolveAssetUrl(article.coverImage)}
-                  alt={article.title}
-                  className="h-full w-full object-cover"
-                />
-              </div>
+              {article.coverImage && (
+                <div className="aspect-[16/8.5] overflow-hidden bg-sky-50 dark:bg-slate-900">
+                  <img
+                    src={resolveAssetUrl(article.coverImage)}
+                    alt={article.title}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              )}
 
               <div className="p-6 sm:p-9">
                 <div className="flex flex-wrap items-center gap-2 text-xs">

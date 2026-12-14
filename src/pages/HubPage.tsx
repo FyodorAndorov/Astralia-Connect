@@ -233,6 +233,11 @@ export const HubPage: React.FC = () => {
           </div>
         </div>
 
+        {activeResources.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-sky-200 bg-white px-6 py-10 text-center text-xs text-slate-500 dark:border-sky-800 dark:bg-[#0D1E3B] dark:text-slate-400">
+            ยังไม่มีลิงก์เครื่องมือหรือเครือข่ายชุมชน — สามารถเพิ่มได้ที่แผงผู้ดูแลระบบ
+          </div>
+        ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {activeResources.map((res) => {
             const isInternal = res.url.startsWith('#/');
@@ -280,6 +285,7 @@ export const HubPage: React.FC = () => {
             );
           })}
         </div>
+        )}
       </section>
 
       {/* 3. VISITOR SAVED BOOKMARKS + SERVICE STATUS */}
@@ -347,12 +353,19 @@ export const HubPage: React.FC = () => {
               <Activity className="h-5 w-5 text-sky-500" />
               สถานะระบบและบริการ (Status)
             </h2>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              ระบบพร้อมใช้งาน
-            </span>
+            {db.statuses.length > 0 && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                ระบบพร้อมใช้งาน
+              </span>
+            )}
           </div>
 
+          {db.statuses.length === 0 ? (
+            <div className="mt-4 rounded-2xl border border-dashed border-sky-200 bg-sky-50/40 p-8 text-center text-xs text-slate-500 dark:border-sky-800 dark:bg-[#09162E] dark:text-slate-400">
+              ยังไม่ได้เพิ่มรายการมอนิเตอร์สถานะระบบ
+            </div>
+          ) : (
           <div className="mt-4 space-y-2.5">
             {db.statuses.map((st) => {
               const icon =
@@ -389,6 +402,7 @@ export const HubPage: React.FC = () => {
               );
             })}
           </div>
+          )}
         </section>
       </div>
 
@@ -400,6 +414,11 @@ export const HubPage: React.FC = () => {
             <HelpCircle className="h-5 w-5 text-sky-500" />
             คำถามที่พบบ่อย (FAQ)
           </h2>
+          {activeFaqs.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-sky-200 bg-white px-6 py-10 text-center text-xs text-slate-500 dark:border-sky-800 dark:bg-[#0D1E3B] dark:text-slate-400">
+              ยังไม่มีคำถามที่พบบ่อย — สามารถเพิ่ม FAQ ได้ในแผงผู้ดูแลระบบ
+            </div>
+          ) : (
           <div className="space-y-2.5">
             {activeFaqs.map((faq) => {
               const isOpen = openFaqId === faq.id;
@@ -432,6 +451,7 @@ export const HubPage: React.FC = () => {
               );
             })}
           </div>
+          )}
         </section>
 
         {/* Zero-backend Community Submission / Contact Form */}

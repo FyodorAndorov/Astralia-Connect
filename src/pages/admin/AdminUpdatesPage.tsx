@@ -29,20 +29,20 @@ function createEmptyUpdate(): SoftwareUpdate {
   return {
     id: generateId('upd'),
     slug: '',
-    productName: 'Astralia Connect Launcher',
-    version: '3.3.0',
+    productName: '',
+    version: '1.0.0',
     channel: 'stable',
     title: '',
     summary: '',
     releaseDate: new Date().toISOString().slice(0, 10),
-    highlights: ['เพิ่มความเร็วในการเชื่อมต่อ'],
+    highlights: [],
     changelog: [{ id: generateId('cl'), type: 'added', text: '' }],
     downloads: [
       {
         id: generateId('dl'),
         platform: 'Windows',
-        label: 'Windows 10/11 (x64 Installer)',
-        fileName: 'AstraliaConnect-Setup-3.3.0-x64.exe',
+        label: '',
+        fileName: '',
         fileSizeBytes: 0,
         sha256: '',
         url: '',
@@ -164,6 +164,11 @@ export const AdminUpdatesPage: React.FC = () => {
 
       {/* Updates Table */}
       <div className="space-y-3">
+        {db.updates.length === 0 && (
+          <div className="rounded-2xl border border-dashed border-sky-200 bg-white py-12 text-center text-xs text-slate-500 dark:border-sky-800 dark:bg-[#0D1E3B] dark:text-slate-400">
+            ยังไม่มีรายการอัพเดทโปรแกรม — กดปุ่ม &ldquo;ปล่อยอัพเดทเวอร์ชันใหม่&rdquo; ด้านบนเพื่อเพิ่มรุ่นแรกของคุณ
+          </div>
+        )}
         {db.updates.map((u) => (
           <div
             key={u.id}

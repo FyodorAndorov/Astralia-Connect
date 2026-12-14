@@ -135,12 +135,18 @@ export const ModDetailPage: React.FC = () => {
       <div className="mb-8 overflow-hidden rounded-3xl border border-sky-200/80 bg-white shadow-sm dark:border-sky-900/70 dark:bg-[#0D1E3B]">
         <div className="grid grid-cols-1 lg:grid-cols-12">
           <div className="relative aspect-[16/10] bg-sky-50 lg:col-span-6 lg:aspect-auto dark:bg-slate-900">
-            <img
-              src={resolveAssetUrl(mod.coverImage)}
-              alt={mod.title}
-              className="h-full w-full cursor-zoom-in object-cover"
-              onClick={() => setLightboxImg(resolveAssetUrl(mod.coverImage))}
-            />
+            {mod.coverImage ? (
+              <img
+                src={resolveAssetUrl(mod.coverImage)}
+                alt={mod.title}
+                className="h-full w-full cursor-zoom-in object-cover"
+                onClick={() => setLightboxImg(resolveAssetUrl(mod.coverImage))}
+              />
+            ) : (
+              <div className="flex h-full min-h-[240px] w-full items-center justify-center bg-gradient-to-br from-sky-100 to-blue-100 dark:from-sky-950 dark:to-blue-950">
+                <Package className="h-16 w-16 text-sky-400" />
+              </div>
+            )}
           </div>
           <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-6">
             <div className="space-y-4">

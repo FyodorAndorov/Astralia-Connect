@@ -23,13 +23,13 @@ function createEmptyArticle(): ArticleItem {
     slug: '',
     title: '',
     excerpt: '',
-    content: '## บทนำ\n\nเริ่มต้นเขียนบทความหรือคู่มือของคุณที่นี่...',
-    category: 'คู่มือ & ทิปส์',
+    content: '',
+    category: '',
     tags: [],
-    author: 'Astralia Editor',
-    authorRole: 'Contributor',
-    coverImage: './images/article-cloud-sync.jpg',
-    readTimeMinutes: 2,
+    author: '',
+    authorRole: '',
+    coverImage: '',
+    readTimeMinutes: 1,
     featured: false,
     status: 'published',
     likes: 0,
@@ -118,17 +118,28 @@ export const AdminArticlesPage: React.FC = () => {
       </div>
 
       <div className="space-y-3">
+        {filtered.length === 0 && (
+          <div className="rounded-2xl border border-dashed border-sky-200 bg-white py-12 text-center text-xs text-slate-500 dark:border-sky-800 dark:bg-[#0D1E3B] dark:text-slate-400">
+            ยังไม่มีบทความ — กดปุ่ม &ldquo;เขียนบทความใหม่&rdquo; ด้านบนเพื่อสร้างบทความแรกของคุณ
+          </div>
+        )}
         {filtered.map((art) => (
           <div
             key={art.id}
             className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-sky-100 bg-white p-4 shadow-xs dark:border-sky-900/70 dark:bg-[#0D1E3B]"
           >
             <div className="flex items-center gap-3.5 min-w-0">
-              <img
-                src={resolveAssetUrl(art.coverImage)}
-                alt={art.title}
-                className="h-14 w-24 shrink-0 rounded-xl object-cover border border-sky-100 dark:border-sky-800"
-              />
+              {art.coverImage ? (
+                <img
+                  src={resolveAssetUrl(art.coverImage)}
+                  alt={art.title}
+                  className="h-14 w-24 shrink-0 rounded-xl object-cover border border-sky-100 dark:border-sky-800"
+                />
+              ) : (
+                <div className="flex h-14 w-24 shrink-0 items-center justify-center rounded-xl border border-sky-100 bg-sky-50 text-sky-400 dark:border-sky-800 dark:bg-sky-950">
+                  <FileText className="h-5 w-5" />
+                </div>
+              )}
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="rounded bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-sky-900/70 dark:text-sky-300">

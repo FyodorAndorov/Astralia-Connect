@@ -191,18 +191,36 @@ export const ModsPage: React.FC = () => {
           {filteredMods.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-sky-200 bg-white py-16 text-center dark:border-sky-800 dark:bg-[#0C1D3A]">
               <Package className="mx-auto mb-3 h-10 w-10 text-sky-300 dark:text-sky-700" />
-              <p className="text-base font-bold text-slate-800 dark:text-slate-200">ไม่พบมอดที่ตรงกับตัวกรอง</p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearch('');
-                  setCategory('all');
-                  setCompat('all');
-                }}
-                className="mt-3 rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-white hover:bg-sky-600"
-              >
-                ล้างตัวกรองทั้งหมด
-              </button>
+              {publishedMods.length === 0 ? (
+                <>
+                  <p className="text-base font-bold text-slate-800 dark:text-slate-200">ยังไม่มีมอดในคลัง</p>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    ผู้ดูแลระบบสามารถอัพโหลดมอดแรกเข้าคลังได้ทันที
+                  </p>
+                  <Link
+                    to={isAdmin ? '/admin/mods?new=1' : '/admin'}
+                    className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-white hover:bg-sky-600"
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                    อัพโหลดมอดแรก
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <p className="text-base font-bold text-slate-800 dark:text-slate-200">ไม่พบมอดที่ตรงกับตัวกรอง</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearch('');
+                      setCategory('all');
+                      setCompat('all');
+                    }}
+                    className="mt-3 rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-white hover:bg-sky-600"
+                  >
+                    ล้างตัวกรองทั้งหมด
+                  </button>
+                </>
+              )}
             </div>
           ) : viewMode === 'grid' ? (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -215,12 +233,18 @@ export const ModsPage: React.FC = () => {
                     className="group relative flex flex-col overflow-hidden rounded-2xl border border-sky-100 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-xl hover:shadow-sky-500/10 dark:border-sky-900/70 dark:bg-[#0D1E3B]"
                   >
                     <Link to={`/mods/${mod.slug}`} className="relative aspect-[16/10] overflow-hidden bg-sky-50 dark:bg-slate-900">
-                      <img
-                        src={resolveAssetUrl(mod.coverImage)}
-                        alt={mod.title}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        loading="lazy"
-                      />
+                      {mod.coverImage ? (
+                        <img
+                          src={resolveAssetUrl(mod.coverImage)}
+                          alt={mod.title}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-sky-100 to-blue-100 dark:from-sky-950 dark:to-blue-950">
+                          <Package className="h-10 w-10 text-sky-400" />
+                        </div>
+                      )}
                       <div className="absolute left-3 top-3 flex gap-1.5">
                         <span className="rounded-lg bg-white/92 px-2.5 py-1 text-[11px] font-bold text-blue-700 backdrop-blur-sm dark:bg-[#091833]/90 dark:text-sky-300">
                           {mod.category}

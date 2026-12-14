@@ -30,14 +30,14 @@ function createEmptyAd(): AdItem {
   const now = new Date().toISOString();
   return {
     id: generateId('ad'),
-    title: 'โปรโมทแคมเปญใหม่ของคุณบน Astralia Connect',
-    subtitle: 'เข้าถึงผู้เยี่ยมชมและชุมชนนักสร้างมอดได้ตรงกลุ่มเป้าหมาย',
-    badgeText: 'โฆษณา / โปรโมท',
+    title: '',
+    subtitle: '',
+    badgeText: 'โฆษณา',
     ctaText: 'ดูรายละเอียด',
-    targetUrl: '#/hub',
+    targetUrl: '',
     slot: 'home-mid-leaderboard',
     style: 'sky-gradient',
-    imageUrl: './images/banner-astralia-promo.jpg',
+    imageUrl: '',
     active: true,
     priority: 1,
     clicks: 0,
@@ -138,6 +138,11 @@ export const AdminAdsPage: React.FC = () => {
 
       {/* Ad Cards */}
       <div className="space-y-4">
+        {filtered.length === 0 && (
+          <div className="rounded-2xl border border-dashed border-sky-200 bg-white py-12 text-center text-xs text-slate-500 dark:border-sky-800 dark:bg-[#0D1E3B] dark:text-slate-400">
+            ยังไม่มีโฆษณาหรือแบนเนอร์ — กดปุ่ม &ldquo;สร้างโฆษณาใหม่&rdquo; ด้านบนเพื่อออกแบบแบนเนอร์แรก
+          </div>
+        )}
         {filtered.map((ad) => (
           <div
             key={ad.id}

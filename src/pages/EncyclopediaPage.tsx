@@ -9,6 +9,7 @@ import {
   Globe,
   Layers,
   ListTree,
+  Plus,
   Search,
   Share2,
   Shield,
@@ -24,7 +25,7 @@ import { extractTocHeadings } from '../utils/markdown';
 export const EncyclopediaPage: React.FC = () => {
   const { slug } = useParams<{ slug?: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { db, lang, isBookmarked, toggleBookmark, notify } = useApp();
+  const { db, lang, isAdmin, isBookmarked, toggleBookmark, notify } = useApp();
 
   const [query, setQuery] = useState('');
   const selectedCategory = searchParams.get('category') || 'all';
@@ -117,7 +118,12 @@ export const EncyclopediaPage: React.FC = () => {
             </div>
 
             <nav className="max-h-[62vh] space-y-4 overflow-y-auto pr-1">
-              {db.encyclopediaCategories.map((cat) => {
+              {db.encyclopediaCategories.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-sky-200 bg-sky-50/40 px-3 py-6 text-center text-xs text-slate-500 dark:border-sky-800 dark:bg-[#09162E] dark:text-slate-400">
+                  ยังไม่มีหมวดหมู่สารานุกรม
+                </div>
+              ) : (
+              db.encyclopediaCategories.map((cat) => {
                 const items = publishedEntries.filter((e) => {
                   if (e.categoryId !== cat.id) return false;
                   if (!query.trim()) return true;
@@ -160,7 +166,8 @@ export const EncyclopediaPage: React.FC = () => {
                     </ul>
                   </div>
                 );
-              })}
+              })
+              )}
             </nav>
           </div>
         </aside>
@@ -352,6 +359,28 @@ export const EncyclopediaPage: React.FC = () => {
               </div>
             </div>
 
+            {filteredEntries.length === 0 ? (
+              <div className="rounded-3xl border border-dashed border-sky-200 bg-white px-6 py-16 text-center dark:border-sky-800 dark:bg-[#0D1E3B]">
+                <BookOpen className="mx-auto mb-3 h-10 w-10 text-sky-300 dark:text-sky-700" />
+                <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                  {publishedEntries.length === 0 ? 'สารานุกรมยังว่างอยู่' : 'ไม่พบหัวข้อสารานุกรมที่ค้นหา'}
+                </h2>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  {publishedEntries.length === 0
+                    ? 'เริ่มต้นสร้างหมวดหมู่และเพิ่มหัวข้อสารานุกรมแรกได้ที่แผงผู้ดูแลระบบ'
+                    : 'ลองค้นหาด้วยคำอื่นหรือเลือกทุกหมวดหมู่'}
+                </p>
+                {publishedEntries.length === 0 && (
+                  <Link
+                    to={isAdmin ? '/admin/encyclopedia' : '/admin'}
+                    className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-5 py-2.5 text-xs font-bold text-white hover:bg-sky-600"
+                  >
+                    <Plus className="h-4 w-4" />
+                    เพิ่มข้อมูลสารานุกรม
+                  </Link>
+                )}
+              </div>
+            ) : (
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               {filteredEntries.map((entry) => {
                 const cat = getCategory(entry.categoryId);
@@ -393,6 +422,7 @@ export const EncyclopediaPage: React.FC = () => {
                 );
               })}
             </div>
+            )}
           </div>
         )}
       </div>

@@ -98,6 +98,11 @@ export const AdminHubPage: React.FC = () => {
               <Plus className="h-4 w-4" /> เพิ่มประกาศใหม่
             </button>
           </div>
+          {db.announcements.length === 0 && (
+            <div className="rounded-2xl border border-dashed border-sky-200 bg-white py-10 text-center text-xs text-slate-500 dark:border-sky-800 dark:bg-[#0D1E3B] dark:text-slate-400">
+              ยังไม่มีประกาศชุมชน — กด &ldquo;เพิ่มประกาศใหม่&rdquo; เพื่อเริ่มต้น
+            </div>
+          )}
           {db.announcements.map((a) => (
             <div
               key={a.id}
@@ -151,6 +156,11 @@ export const AdminHubPage: React.FC = () => {
               <Plus className="h-4 w-4" /> เพิ่มลิงก์/ทรัพยากร
             </button>
           </div>
+          {db.resources.length === 0 && (
+            <div className="rounded-2xl border border-dashed border-sky-200 bg-white py-10 text-center text-xs text-slate-500 dark:border-sky-800 dark:bg-[#0D1E3B] dark:text-slate-400">
+              ยังไม่มีลิงก์/ทรัพยากรชุมชน — กด &ldquo;เพิ่มลิงก์/ทรัพยากร&rdquo; เพื่อเริ่มต้น
+            </div>
+          )}
           {db.resources.map((r) => (
             <div
               key={r.id}
@@ -200,6 +210,11 @@ export const AdminHubPage: React.FC = () => {
               <Plus className="h-4 w-4" /> เพิ่มคำถาม FAQ
             </button>
           </div>
+          {db.faqs.length === 0 && (
+            <div className="rounded-2xl border border-dashed border-sky-200 bg-white py-10 text-center text-xs text-slate-500 dark:border-sky-800 dark:bg-[#0D1E3B] dark:text-slate-400">
+              ยังไม่มีคำถามที่พบบ่อย — กด &ldquo;เพิ่มคำถาม FAQ&rdquo; เพื่อเริ่มต้น
+            </div>
+          )}
           {db.faqs.map((f) => (
             <div
               key={f.id}
@@ -244,6 +259,11 @@ export const AdminHubPage: React.FC = () => {
               <Plus className="h-4 w-4" /> เพิ่มบริการมอนิเตอร์
             </button>
           </div>
+          {db.statuses.length === 0 && (
+            <div className="rounded-2xl border border-dashed border-sky-200 bg-white py-10 text-center text-xs text-slate-500 dark:border-sky-800 dark:bg-[#0D1E3B] dark:text-slate-400">
+              ยังไม่มีรายการสถานะระบบ — กด &ldquo;เพิ่มบริการมอนิเตอร์&rdquo; เพื่อเริ่มต้น
+            </div>
+          )}
           {db.statuses.map((s) => (
             <div
               key={s.id}

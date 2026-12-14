@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   Check,
@@ -6,6 +7,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  Plus,
   PlusCircle,
   Shield,
   Sparkles,
@@ -56,7 +58,7 @@ const CHANNEL_BADGE: Record<ReleaseChannel, string> = {
 };
 
 export const UpdatesPage: React.FC = () => {
-  const { db, lang, notify } = useApp();
+  const { db, lang, isAdmin, notify } = useApp();
   const [selectedProduct, setSelectedProduct] = useState<string>('all');
   const [selectedChannel, setSelectedChannel] = useState<string>('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -244,6 +246,28 @@ export const UpdatesPage: React.FC = () => {
       </div>
 
       {/* Release Timeline */}
+      {filteredUpdates.length === 0 ? (
+        <div className="rounded-3xl border border-dashed border-sky-200 bg-white px-6 py-16 text-center dark:border-sky-800 dark:bg-[#0D1E3B]">
+          <Download className="mx-auto mb-3 h-10 w-10 text-sky-300 dark:text-sky-700" />
+          <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+            {publishedUpdates.length === 0 ? 'ยังไม่มีรายการอัพเดทโปรแกรม' : 'ไม่พบรุ่นอัพเดทที่ตรงกับตัวกรอง'}
+          </h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            {publishedUpdates.length === 0
+              ? 'ผู้ดูแลระบบสามารถเพิ่มเวอร์ชันโปรแกรม ช่องทางรุ่น และไฟล์ติดตั้งได้จากแผงควบคุม'
+              : 'ลองเลือกทุกโปรแกรมหรือทุกช่องทางเพื่อดูรายการทั้งหมด'}
+          </p>
+          {publishedUpdates.length === 0 && (
+            <Link
+              to={isAdmin ? '/admin/updates?new=1' : '/admin'}
+              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-5 py-2.5 text-xs font-bold text-white hover:bg-sky-600"
+            >
+              <Plus className="h-4 w-4" />
+              เพิ่มอัพเดทโปรแกรมแรก
+            </Link>
+          )}
+        </div>
+      ) : (
       <div className="space-y-8">
         {filteredUpdates.map((upd) => (
           <article
@@ -359,6 +383,7 @@ export const UpdatesPage: React.FC = () => {
           </article>
         ))}
       </div>
+      )}
 
       <div className="mt-10">
         <AdBanner slot="home-mid-leaderboard" />

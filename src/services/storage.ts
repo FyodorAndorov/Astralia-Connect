@@ -7,17 +7,17 @@ import type {
 } from '../types/content';
 
 const KEYS = {
-  DB: 'astralia_db_v1',
-  DIRTY_SECTIONS: 'astralia_dirty_sections_v1',
-  PENDING_UPLOADS: 'astralia_pending_uploads_v1',
-  ACTIVITY_LOG: 'astralia_activity_log_v1',
+  DB: 'astralia_db_v2',
+  DIRTY_SECTIONS: 'astralia_dirty_sections_v2',
+  PENDING_UPLOADS: 'astralia_pending_uploads_v2',
+  ACTIVITY_LOG: 'astralia_activity_log_v2',
   GITHUB_CONFIG: 'astralia_github_config_v1',
   ADMIN_AUTH: 'astralia_admin_session_v1',
-  BOOKMARKS: 'astralia_bookmarks_v1',
-  LIKES: 'astralia_likes_v1',
+  BOOKMARKS: 'astralia_bookmarks_v2',
+  LIKES: 'astralia_likes_v2',
   THEME: 'astralia_theme',
   LANG: 'astralia_lang',
-  DISMISSED_BANNER: 'astralia_dismissed_banner_v1',
+  DISMISSED_BANNER: 'astralia_dismissed_banner_v2',
 } as const;
 
 function safeGet<T>(key: string, fallback: T): T {

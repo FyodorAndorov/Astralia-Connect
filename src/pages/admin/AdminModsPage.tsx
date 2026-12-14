@@ -27,27 +27,27 @@ function createEmptyMod(): ModItem {
     slug: '',
     title: '',
     tagline: '',
-    description: '## รายละเอียดมอด\n\nอธิบายความสามารถ จุดเด่น และวิธีติดตั้งมอดนี้...',
-    category: 'UI & อินเทอร์เฟซ',
+    description: '',
+    category: '',
     tags: [],
-    author: 'Astralia Admin',
-    authorRole: 'Maintainer',
+    author: '',
+    authorRole: '',
     license: 'MIT',
-    compatibility: ['Core 3.2'],
+    compatibility: [],
     requirements: [],
-    coverImage: './images/mod-prism-ui.jpg',
+    coverImage: '',
     screenshots: [],
     versions: [
       {
         id: generateId('ver'),
         version: '1.0.0',
         releaseDate: new Date().toISOString().slice(0, 10),
-        changelog: 'รุ่นเปิดตัวแรก',
-        fileName: 'my-mod-v1.0.0.zip',
+        changelog: '',
+        fileName: '',
         fileSizeBytes: 0,
         sha256: '',
         downloadUrl: '',
-        gameVersion: 'Core 3.2',
+        gameVersion: '',
         isLatest: true,
         downloads: 0,
       },
@@ -239,17 +239,30 @@ export const AdminModsPage: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-sky-100 dark:divide-sky-900/50">
+              {filteredMods.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-4 py-12 text-center text-xs text-slate-500 dark:text-slate-400">
+                    ยังไม่มีมอดในคลัง — กดปุ่ม &ldquo;อัพโหลดมอดใหม่&rdquo; ด้านบนเพื่อเริ่มต้นเพิ่มมอดแรกของคุณ
+                  </td>
+                </tr>
+              )}
               {filteredMods.map((mod) => {
                 const latest = mod.versions.find((v) => v.isLatest) || mod.versions[0];
                 return (
                   <tr key={mod.id} className="hover:bg-sky-50/40 dark:hover:bg-white/[0.02]">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <img
-                          src={resolveAssetUrl(mod.coverImage)}
-                          alt={mod.title}
-                          className="h-11 w-16 shrink-0 rounded-lg object-cover border border-sky-100 dark:border-sky-800"
-                        />
+                        {mod.coverImage ? (
+                          <img
+                            src={resolveAssetUrl(mod.coverImage)}
+                            alt={mod.title}
+                            className="h-11 w-16 shrink-0 rounded-lg object-cover border border-sky-100 dark:border-sky-800"
+                          />
+                        ) : (
+                          <div className="flex h-11 w-16 shrink-0 items-center justify-center rounded-lg border border-sky-100 bg-sky-50 text-sky-400 dark:border-sky-800 dark:bg-sky-950">
+                            <Package className="h-5 w-5" />
+                          </div>
+                        )}
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 font-bold text-slate-900 dark:text-white">
                             <span className="truncate">{mod.title}</span>
