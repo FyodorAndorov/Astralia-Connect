@@ -13,8 +13,8 @@
   "discordUrl": "https://discord.gg/astralia-connect",
   "githubOrgUrl": "https://github.com/FyodorAndorov/Astralia-Connect",
   "contactEmail": "fyodorandorov1@gmail.com",
-  "adminPasscodeHash": "418909f891a91e568ba1d63e0ecada5cb7dcba70901ba9528543871934ab5979",
-  "isDefaultPasscode": true,
+  "adminPasscodeHash": "0a217ace0061ab6bd4c0c3a2059a4b0b3863ef93f8a83bd40ae0ad1b7105457d",
+  "isDefaultPasscode": false,
   "enableAds": true,
   "enableCommunitySubmissions": true,
   "defaultLanguage": "th"
