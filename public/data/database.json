@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastModified": "2026-12-14T14:19:42.546Z",
+  "lastModified": "2026-12-14T14:24:12.526Z",
   "settings": {
     "siteName": "Astralia Connect",
     "tagline": "ศูนย์รวมมอด อัพเดทโปรแกรม สารานุกรม และคลังความรู้ชุมชน",
@@ -71,7 +71,7 @@
     {
       "id": "ad-mxncc60f-2t64w",
       "title": "อะไรดี บาชาร์ก็ว่าดี",
-      "subtitle": "",
+      "subtitle": "คือว่า มันแค่มีมนะ แค่ลงไว้ก่อน",
       "badgeText": "โฆษณา / โปรโมท",
       "ctaText": "ดูรายละเอียด",
       "targetUrl": "#/hub",
@@ -80,10 +80,10 @@
       "imageUrl": "./uploads/ads/image0-mxnccric.webp",
       "active": true,
       "priority": 1,
-      "clicks": 8,
+      "clicks": 9,
       "impressions": 0,
       "createdAt": "2026-12-14T14:01:12.303Z",
-      "updatedAt": "2026-12-14T14:09:16.452Z"
+      "updatedAt": "2026-12-14T14:24:12.526Z"
     }
   ],
   "encyclopediaCategories": [],
