@@ -4,6 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { DEFAULT_DATABASE } from '../src/data/defaultDatabase.ts';
 import { rewriteDatabaseUploadUrls } from '../src/services/githubSync.ts';
 import {
   DEFAULT_ADMIN_PASSCODE,
@@ -27,6 +28,20 @@ test('Default admin passcode SHA-256 hash matches exact passcode', async () => {
   const computed = await sha256Hex(DEFAULT_ADMIN_PASSCODE);
   assert.equal(computed, DEFAULT_ADMIN_PASSCODE_HASH);
   assert.equal(computed.length, 64);
+});
+
+test('DEFAULT_DATABASE starter template is cleanly blank', () => {
+  assert.deepEqual(DEFAULT_DATABASE.mods, []);
+  assert.deepEqual(DEFAULT_DATABASE.updates, []);
+  assert.deepEqual(DEFAULT_DATABASE.ads, []);
+  assert.deepEqual(DEFAULT_DATABASE.encyclopediaCategories, []);
+  assert.deepEqual(DEFAULT_DATABASE.encyclopedia, []);
+  assert.deepEqual(DEFAULT_DATABASE.articles, []);
+  assert.deepEqual(DEFAULT_DATABASE.resources, []);
+  assert.deepEqual(DEFAULT_DATABASE.faqs, []);
+  assert.deepEqual(DEFAULT_DATABASE.statuses, []);
+  assert.deepEqual(DEFAULT_DATABASE.announcements, []);
+  assert.equal(DEFAULT_DATABASE.settings.adminPasscodeHash, DEFAULT_ADMIN_PASSCODE_HASH);
 });
 
 test('UTF-8 Base64 roundtrip preserves Thai text for GitHub API commits', () => {
@@ -85,8 +100,7 @@ test('Formatting & scheduling utilities work accurately for Thai and Latin text'
 });
 
 test('rewriteDatabaseUploadUrls replaces base64 preview URLs with clean relative GitHub paths', () => {
-  const dbPath = path.join(rootDir, 'public', 'data', 'database.json');
-  const db = JSON.parse(fs.readFileSync(dbPath, 'utf8'));
+  const db = JSON.parse(JSON.stringify(DEFAULT_DATABASE));
   const fakeDataUrl = 'data:image/webp;base64,UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA=';
   db.mods.push({
     id: 'mod-test',
@@ -129,21 +143,25 @@ test('rewriteDatabaseUploadUrls replaces base64 preview URLs with clean relative
   assert.equal(db.mods[0].coverImage, fakeDataUrl, 'original object should remain unchanged');
 });
 
-test('Seeded static GitHub Pages JSON is cleanly blank and all required files exist', () => {
+test('Live public/data/database.json has valid schema and GitHub Pages files exist', () => {
   const dbPath = path.join(rootDir, 'public', 'data', 'database.json');
   assert.ok(fs.existsSync(dbPath), 'public/data/database.json should exist');
   const db = JSON.parse(fs.readFileSync(dbPath, 'utf8'));
-  assert.deepEqual(db.mods, []);
-  assert.deepEqual(db.updates, []);
-  assert.deepEqual(db.ads, []);
-  assert.deepEqual(db.encyclopediaCategories, []);
-  assert.deepEqual(db.encyclopedia, []);
-  assert.deepEqual(db.articles, []);
-  assert.deepEqual(db.resources, []);
-  assert.deepEqual(db.faqs, []);
-  assert.deepEqual(db.statuses, []);
-  assert.deepEqual(db.announcements, []);
-  assert.equal(db.settings.adminPasscodeHash, DEFAULT_ADMIN_PASSCODE_HASH);
+
+  // Schema checks only — allows user to freely add/remove items and change admin passcode from live CMS!
+  assert.ok(db && typeof db === 'object');
+  assert.ok(db.settings && typeof db.settings.siteName === 'string');
+  assert.ok(typeof db.settings.adminPasscodeHash === 'string' && db.settings.adminPasscodeHash.length === 64);
+  assert.ok(Array.isArray(db.mods));
+  assert.ok(Array.isArray(db.updates));
+  assert.ok(Array.isArray(db.ads));
+  assert.ok(Array.isArray(db.encyclopediaCategories));
+  assert.ok(Array.isArray(db.encyclopedia));
+  assert.ok(Array.isArray(db.articles));
+  assert.ok(Array.isArray(db.resources));
+  assert.ok(Array.isArray(db.faqs));
+  assert.ok(Array.isArray(db.statuses));
+  assert.ok(Array.isArray(db.announcements));
 
   // Verify required GitHub Pages deployment files
   assert.ok(fs.existsSync(path.join(rootDir, '.github', 'workflows', 'deploy.yml')));
