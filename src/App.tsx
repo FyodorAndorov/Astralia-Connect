@@ -12,6 +12,7 @@ import { HomePage } from './pages/HomePage';
 import { HubPage } from './pages/HubPage';
 import { ModDetailPage } from './pages/ModDetailPage';
 import { ModsPage } from './pages/ModsPage';
+import { ProgramDetailPage } from './pages/ProgramDetailPage';
 import { UpdatesPage } from './pages/UpdatesPage';
 
 // Lazy-load Admin CMS console so visitor initial bundle stays ultra-fast
@@ -77,6 +78,8 @@ export const App: React.FC = () => {
               <Route path="/" element={<HomePage />} />
               <Route path="/mods" element={<ModsPage />} />
               <Route path="/mods/:slug" element={<ModDetailPage />} />
+              <Route path="/programs" element={<UpdatesPage />} />
+              <Route path="/programs/:slug" element={<ProgramDetailPage />} />
               <Route path="/updates" element={<UpdatesPage />} />
               <Route path="/encyclopedia" element={<EncyclopediaPage />} />
               <Route path="/encyclopedia/:slug" element={<EncyclopediaPage />} />

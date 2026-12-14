@@ -81,6 +81,47 @@ export interface SoftwareUpdate {
   releaseUrl?: string;
 }
 
+export interface ProgramVersion {
+  id: string;
+  version: string;
+  channel: ReleaseChannel;
+  title: string;
+  summary: string;
+  releaseDate: string;
+  changelog: ChangelogEntry[];
+  downloads: DownloadArtifact[];
+  notes: string;
+  releaseUrl?: string;
+  isLatest: boolean;
+}
+
+export interface ProgramItem {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  category: string;
+  author: string;
+  license: string;
+  websiteUrl?: string;
+  coverImage: string;
+  screenshots: string[];
+  /** Key capabilities & features shown prominently to visitors */
+  features: string[];
+  /** System requirements e.g. Windows 10/11 64-bit */
+  systemRequirements: string[];
+  /** Detailed documentation / installation guide in Markdown */
+  description: string;
+  tags: string[];
+  /** Ordered newest first; publishing a new version replaces the active latest version while preserving changelog history */
+  versions: ProgramVersion[];
+  downloadsCount: number;
+  featured: boolean;
+  status: 'published' | 'draft';
+  createdAt: string;
+  updatedAt: string;
+}
+
 export type AdSlot =
   | 'top-announcement'
   | 'home-hero-banner'
@@ -267,6 +308,7 @@ export interface SiteDatabase {
   lastModified: string;
   settings: SiteSettings;
   mods: ModItem[];
+  programs?: ProgramItem[];
   updates: SoftwareUpdate[];
   ads: AdItem[];
   encyclopediaCategories: EncyclopediaCategory[];

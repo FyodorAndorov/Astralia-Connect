@@ -33,12 +33,12 @@ export const HomePage: React.FC = () => {
     return (feat.length >= 3 ? feat : publishedMods).slice(0, 6);
   }, [publishedMods]);
 
-  const publishedUpdates = useMemo(
+  const publishedPrograms = useMemo(
     () =>
-      db.updates
-        .filter((u) => u.status === 'published')
-        .sort((a, b) => b.releaseDate.localeCompare(a.releaseDate)),
-    [db.updates]
+      (db.programs || [])
+        .filter((p) => p.status === 'published')
+        .sort((a, b) => (a.featured === b.featured ? b.updatedAt.localeCompare(a.updatedAt) : a.featured ? -1 : 1)),
+    [db.programs]
   );
 
   const publishedWiki = useMemo(
@@ -92,10 +92,10 @@ export const HomePage: React.FC = () => {
       accent: 'from-sky-400 to-blue-600',
     },
     {
-      to: '/updates',
-      title: 'อัพเดทโปรแกรม',
-      desc: 'ติดตามเวอร์ชันใหม่และดาวน์โหลดโปรแกรมต่างๆ',
-      count: `${publishedUpdates.length} รุ่น`,
+      to: '/programs',
+      title: 'โปรแกรม & อัพเดท',
+      desc: 'ดูคุณสมบัติเด่น ดาวน์โหลดรุ่นล่าสุด และอ่าน Changelog',
+      count: `${publishedPrograms.length} โปรแกรม`,
       icon: Download,
       accent: 'from-blue-500 to-blue-700',
     },
@@ -387,75 +387,85 @@ export const HomePage: React.FC = () => {
           )}
         </section>
 
-        {/* SOFTWARE UPDATES SPOTLIGHT */}
+        {/* PROGRAMS & UPDATES SPOTLIGHT */}
         <section className="rounded-3xl border border-sky-200/80 bg-white p-6 shadow-sm dark:border-sky-900/70 dark:bg-[#0B1A34] sm:p-8">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
               <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-blue-600 dark:text-sky-400">
                 <Download className="h-4 w-4" />
-                PROGRAM UPDATES
+                PROGRAMS &amp; UPDATES
               </span>
               <h2 className="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white">
-                อัพเดทโปรแกรมและเครื่องมือต่างๆ
+                โปรแกรมและอัพเดทเวอร์ชันล่าสุด
               </h2>
             </div>
             <Link
-              to="/updates"
+              to="/programs"
               className="inline-flex items-center gap-1.5 text-sm font-bold text-blue-700 hover:text-sky-600 dark:text-sky-300"
             >
-              ดูอัพเดททั้งหมด ({publishedUpdates.length})
+              ดูโปรแกรมทั้งหมด ({publishedPrograms.length})
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
-          {publishedUpdates.length === 0 ? (
+          {publishedPrograms.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-sky-200 bg-sky-50/40 px-6 py-10 text-center dark:border-sky-800/70 dark:bg-[#09162E]">
               <Download className="mb-2.5 h-8 w-8 text-sky-400/70" />
-              <p className="text-sm font-bold text-slate-800 dark:text-slate-100">ยังไม่มีรายการอัพเดทโปรแกรม</p>
+              <p className="text-sm font-bold text-slate-800 dark:text-slate-100">ยังไม่มีโปรแกรมในหมวดนี้</p>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                เมื่อเพิ่มอัพเดทโปรแกรมหรือเครื่องมือใหม่ รายการจะแสดงที่นี่ทันที
+                เมื่อเพิ่มโปรแกรม คุณสมบัติ และเวอร์ชันอัพเดท รายการจะแสดงที่นี่ทันที
               </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-              {publishedUpdates.slice(0, 3).map((upd) => {
+              {publishedPrograms.slice(0, 3).map((prog) => {
+                const latest = prog.versions.find((v) => v.isLatest) || prog.versions[0];
                 const channelStyle =
-                  upd.channel === 'stable'
-                    ? 'bg-sky-100 text-blue-800 dark:bg-sky-500/20 dark:text-sky-300'
-                    : upd.channel === 'beta'
-                      ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-300'
-                      : 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300';
+                  latest?.channel === 'beta'
+                    ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-300'
+                    : latest?.channel === 'hotfix'
+                      ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
+                      : 'bg-sky-100 text-blue-800 dark:bg-sky-500/20 dark:text-sky-300';
 
                 return (
-                  <div
-                    key={upd.id}
-                    className="flex flex-col rounded-2xl border border-sky-100 bg-sky-50/40 p-5 transition hover:border-sky-300 dark:border-sky-900/60 dark:bg-[#102344]/70"
+                  <Link
+                    key={prog.id}
+                    to={`/programs/${prog.slug}`}
+                    className="group flex flex-col rounded-2xl border border-sky-100 bg-sky-50/40 p-5 transition hover:border-sky-300 hover:shadow-md dark:border-sky-900/60 dark:bg-[#102344]/70"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-xs font-extrabold text-blue-700 dark:text-sky-300">
-                        {upd.productName} · v{upd.version}
+                        {latest ? `v${latest.version}` : prog.category || 'โปรแกรม'}
                       </span>
-                      <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${channelStyle}`}>
-                        {upd.channel}
-                      </span>
+                      {latest && (
+                        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${channelStyle}`}>
+                          {latest.channel}
+                        </span>
+                      )}
                     </div>
-                    <h3 className="mt-2.5 text-base font-bold text-slate-900 dark:text-white">{upd.title}</h3>
-                    <p className="mt-2 flex-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                      {upd.summary}
+                    <h3 className="mt-2 text-base font-extrabold text-slate-900 group-hover:text-blue-700 dark:text-white dark:group-hover:text-sky-300">
+                      {prog.name}
+                    </h3>
+                    <p className="mt-1.5 line-clamp-2 flex-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                      {prog.tagline}
                     </p>
+                    {prog.features.length > 0 && (
+                      <div className="mt-3 space-y-1 text-[11px] text-slate-600 dark:text-slate-300">
+                        {prog.features.slice(0, 2).map((f, i) => (
+                          <div key={i} className="truncate">• {f}</div>
+                        ))}
+                      </div>
+                    )}
                     <div className="mt-4 flex items-center justify-between border-t border-sky-200/60 pt-3 text-xs dark:border-sky-800/50">
                       <span className="text-slate-500 dark:text-slate-400">
-                        {formatThaiDate(upd.releaseDate, lang)}
+                        {latest ? formatThaiDate(latest.releaseDate, lang) : formatThaiDate(prog.updatedAt, lang)}
                       </span>
-                      <Link
-                        to="/updates"
-                        className="inline-flex items-center gap-1 font-bold text-blue-700 hover:text-sky-500 dark:text-sky-300"
-                      >
-                        รายละเอียด &amp; โหลด
+                      <span className="inline-flex items-center gap-1 font-bold text-blue-700 dark:text-sky-300">
+                        ดูคุณสมบัติ &amp; โหลด
                         <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
+                      </span>
                     </div>
-                  </div>
+                  </Link>
                 );
               })}
             </div>

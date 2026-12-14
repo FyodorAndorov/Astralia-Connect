@@ -14,6 +14,7 @@ fs.mkdirSync(dataDir, { recursive: true });
 const files = {
   'database.json': DEFAULT_DATABASE,
   'mods.json': DEFAULT_DATABASE.mods,
+  'programs.json': DEFAULT_DATABASE.programs || [],
   'updates.json': DEFAULT_DATABASE.updates,
   'ads.json': DEFAULT_DATABASE.ads,
   'encyclopedia.json': {

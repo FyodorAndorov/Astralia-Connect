@@ -276,6 +276,16 @@ export const ModDetailPage: React.FC = () => {
                 </div>
               )}
 
+              <div className="flex items-center justify-between gap-2 rounded-xl bg-sky-50/70 px-3.5 py-2 text-xs text-slate-600 dark:bg-sky-950/40 dark:text-slate-300">
+                <span>ยังไม่มีโปรแกรม <strong>AstraModLoader</strong> สำหรับติดตั้งคลิกเดียว?</span>
+                <Link
+                  to={(db.programs || []).some((p) => p.slug === 'astramodloader') ? '/programs/astramodloader' : '/programs'}
+                  className="shrink-0 font-extrabold text-blue-700 hover:text-sky-600 hover:underline dark:text-sky-300"
+                >
+                  ดูคุณสมบัติ &amp; ดาวน์โหลด →
+                </Link>
+              </div>
+
               <div className="flex flex-wrap items-center gap-2">
                 {latestVersion && (
                   <>

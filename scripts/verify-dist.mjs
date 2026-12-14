@@ -49,6 +49,7 @@ try {
     'favicon.svg',
     'data/database.json',
     'data/mods.json',
+    'data/programs.json',
     'data/updates.json',
     'data/ads.json',
     'data/encyclopedia.json',

@@ -221,6 +221,10 @@ export async function publishToGitHub(
       base64: utf8ToBase64(JSON.stringify(cleanDb.mods, null, 2)),
     },
     {
+      path: `${dataPath}/programs.json`,
+      base64: utf8ToBase64(JSON.stringify(cleanDb.programs || [], null, 2)),
+    },
+    {
       path: `${dataPath}/updates.json`,
       base64: utf8ToBase64(JSON.stringify(cleanDb.updates, null, 2)),
     },

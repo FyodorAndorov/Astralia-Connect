@@ -39,6 +39,8 @@ import type {
   GitHubConfig,
   ModItem,
   PendingUploadFile,
+  ProgramItem,
+  ProgramVersion,
   ServiceStatusItem,
   SiteDatabase,
   SiteSettings,
@@ -84,10 +86,14 @@ interface AppContextValue {
   isLiked: (key: string) => boolean;
   // Visitor counters
   recordModDownload: (modId: string, versionId?: string) => void;
+  recordProgramDownload: (programId: string) => void;
   recordAdClick: (adId: string) => void;
   // Admin CRUD mutators
   upsertMod: (mod: ModItem) => void;
   deleteMod: (id: string) => void;
+  upsertProgram: (program: ProgramItem) => void;
+  deleteProgram: (id: string) => void;
+  publishProgramUpdate: (programId: string, newVersion: ProgramVersion) => void;
   upsertUpdate: (upd: SoftwareUpdate) => void;
   deleteUpdate: (id: string) => void;
   upsertAd: (ad: AdItem) => void;
@@ -427,6 +433,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   }, []);
 
+  const recordProgramDownload = useCallback((programId: string) => {
+    setDb((prev) => {
+      const next: SiteDatabase = {
+        ...prev,
+        programs: (prev.programs || []).map((p) =>
+          p.id === programId ? { ...p, downloadsCount: (p.downloadsCount || 0) + 1 } : p
+        ),
+      };
+      saveLocalDatabase(next);
+      return next;
+    });
+  }, []);
+
   const recordAdClick = useCallback((adId: string) => {
     setDb((prev) => {
       const next: SiteDatabase = {
@@ -466,6 +485,86 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       notify(`ลบมอด "${target?.title || id}" แล้ว`, 'info');
     },
     [db.mods, mutateDb, notify]
+  );
+
+  const upsertProgram = useCallback(
+    (program: ProgramItem) => {
+      const list = db.programs || [];
+      const exists = list.some((p) => p.id === program.id);
+      mutateDb(
+        (prev) => ({
+          ...prev,
+          programs: exists
+            ? (prev.programs || []).map((p) => (p.id === program.id ? program : p))
+            : [program, ...(prev.programs || [])],
+        }),
+        'updates',
+        { action: exists ? 'update' : 'create', sectionLabel: 'โปรแกรม', target: program.name }
+      );
+      notify(exists ? `บันทึกข้อมูลโปรแกรม "${program.name}" แล้ว` : `เพิ่มโปรแกรม "${program.name}" สำเร็จ`);
+    },
+    [db.programs, mutateDb, notify]
+  );
+
+  const deleteProgram = useCallback(
+    (id: string) => {
+      const target = (db.programs || []).find((p) => p.id === id);
+      mutateDb(
+        (prev) => ({ ...prev, programs: (prev.programs || []).filter((p) => p.id !== id) }),
+        'updates',
+        { action: 'delete', sectionLabel: 'โปรแกรม', target: target?.name || id }
+      );
+      notify(`ลบโปรแกรม "${target?.name || id}" แล้ว`, 'info');
+    },
+    [db.programs, mutateDb, notify]
+  );
+
+  /**
+   * Publishes a new version update for an existing program:
+   * automatically promotes the new version to latest (replacing previous active release)
+   * while preserving older versions in changelog history.
+   */
+  const publishProgramUpdate = useCallback(
+    (programId: string, newVersion: ProgramVersion) => {
+      const target = (db.programs || []).find((p) => p.id === programId);
+      mutateDb(
+        (prev) => ({
+          ...prev,
+          programs: (prev.programs || []).map((p) => {
+            if (p.id !== programId) return p;
+            const existingIdx = p.versions.findIndex((v) => v.id === newVersion.id);
+            let nextVersions: ProgramVersion[];
+            if (existingIdx >= 0) {
+              nextVersions = p.versions.map((v) =>
+                v.id === newVersion.id
+                  ? newVersion
+                  : newVersion.isLatest
+                    ? { ...v, isLatest: false }
+                    : v
+              );
+            } else {
+              const demoted = newVersion.isLatest
+                ? p.versions.map((v) => ({ ...v, isLatest: false }))
+                : p.versions;
+              nextVersions = [newVersion, ...demoted];
+            }
+            return {
+              ...p,
+              versions: nextVersions,
+              updatedAt: new Date().toISOString(),
+            };
+          }),
+        }),
+        'updates',
+        {
+          action: 'update',
+          sectionLabel: 'อัพเดทโปรแกรม',
+          target: `${target?.name || programId} v${newVersion.version}`,
+        }
+      );
+      notify(`ปล่อยอัพเดท ${target?.name || ''} v${newVersion.version} แทนที่รุ่นก่อนหน้าเรียบร้อยแล้ว`);
+    },
+    [db.programs, mutateDb, notify]
   );
 
   const upsertUpdate = useCallback(
@@ -840,9 +939,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       toggleLike,
       isLiked,
       recordModDownload,
+      recordProgramDownload,
       recordAdClick,
       upsertMod,
       deleteMod,
+      upsertProgram,
+      deleteProgram,
+      publishProgramUpdate,
       upsertUpdate,
       deleteUpdate,
       upsertAd,
@@ -901,9 +1004,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       toggleLike,
       isLiked,
       recordModDownload,
+      recordProgramDownload,
       recordAdClick,
       upsertMod,
       deleteMod,
+      upsertProgram,
+      deleteProgram,
+      publishProgramUpdate,
       upsertUpdate,
       deleteUpdate,
       upsertAd,

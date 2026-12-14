@@ -5,7 +5,7 @@ export const UI_TEXT = {
     nav: {
       home: 'หน้าแรก',
       mods: 'คลังมอด',
-      updates: 'อัพเดทโปรแกรม',
+      updates: 'โปรแกรม',
       encyclopedia: 'สารานุกรม',
       articles: 'บทความ',
       hub: 'อื่นๆ & ชุมชน',
@@ -48,7 +48,7 @@ export const UI_TEXT = {
     admin: {
       dashboard: 'ภาพรวมระบบ',
       mods: 'จัดการ & อัพโหลดมอด',
-      updates: 'อัพเดทโปรแกรม',
+      updates: 'โปรแกรม & อัพเดท',
       ads: 'จัดการโฆษณา & แบนเนอร์',
       encyclopedia: 'จัดการสารานุกรม',
       articles: 'จัดการบทความ',
@@ -65,7 +65,7 @@ export const UI_TEXT = {
     nav: {
       home: 'Home',
       mods: 'Mods',
-      updates: 'Updates',
+      updates: 'Programs',
       encyclopedia: 'Encyclopedia',
       articles: 'Articles',
       hub: 'Community & More',
@@ -108,7 +108,7 @@ export const UI_TEXT = {
     admin: {
       dashboard: 'Overview',
       mods: 'Mods & Uploads',
-      updates: 'Software Updates',
+      updates: 'Programs & Updates',
       ads: 'Ads & Banners',
       encyclopedia: 'Encyclopedia / Wiki',
       articles: 'Articles & Blog',

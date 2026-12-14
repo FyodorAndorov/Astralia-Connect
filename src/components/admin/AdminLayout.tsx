@@ -162,7 +162,7 @@ export const AdminLayout: React.FC = () => {
   const menuItems = [
     { to: '/admin', label: t.admin.dashboard, icon: LayoutDashboard, end: true },
     { to: '/admin/mods', label: t.admin.mods, icon: Package, badge: db.mods.length },
-    { to: '/admin/updates', label: t.admin.updates, icon: Download, badge: db.updates.length },
+    { to: '/admin/updates', label: t.admin.updates, icon: Download, badge: (db.programs || []).length },
     { to: '/admin/ads', label: t.admin.ads, icon: Megaphone, badge: db.ads.filter((a) => a.active).length },
     { to: '/admin/encyclopedia', label: t.admin.encyclopedia, icon: BookOpen, badge: db.encyclopedia.length },
     { to: '/admin/articles', label: t.admin.articles, icon: FileText, badge: db.articles.length },

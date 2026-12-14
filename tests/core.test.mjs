@@ -32,6 +32,7 @@ test('Default admin passcode SHA-256 hash matches exact passcode', async () => {
 
 test('DEFAULT_DATABASE starter template is cleanly blank', () => {
   assert.deepEqual(DEFAULT_DATABASE.mods, []);
+  assert.deepEqual(DEFAULT_DATABASE.programs, []);
   assert.deepEqual(DEFAULT_DATABASE.updates, []);
   assert.deepEqual(DEFAULT_DATABASE.ads, []);
   assert.deepEqual(DEFAULT_DATABASE.encyclopediaCategories, []);

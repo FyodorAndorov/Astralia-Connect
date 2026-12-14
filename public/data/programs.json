@@ -1,0 +1,39 @@
+[
+  {
+    "id": "prog-astramodloader",
+    "slug": "astramodloader",
+    "name": "AstraModLoader",
+    "tagline": "โปรแกรมจัดการและติดตั้งมอดสำหรับ Astralia Connect รองรับติดตั้ง เปิด/ปิด และอัปเดตมอดอัตโนมัติในคลิกเดียว",
+    "category": "Mod Manager & Loader",
+    "author": "FyodorAndorov",
+    "license": "MIT",
+    "websiteUrl": "",
+    "coverImage": "./images/mod-starforge-core.jpg",
+    "screenshots": [],
+    "features": [
+      "กดติดตั้งมอดตรงจากเว็บไซต์ Astralia Connect ได้ทันทีผ่านโปรโตคอล astramod://",
+      "ตรวจสอบความถูกต้องของไฟล์มอดด้วย SHA-256 อัตโนมัติก่อนติดตั้ง",
+      "แตกไฟล์แพ็กเกจ .zip และจัดการเปิด/ปิดมอดใน dlc_load.json ให้อัตโนมัติ",
+      "รองรับไฟล์ฐานมอดมาตรฐาน .astramod.json และการตรวจเช็กอัปเดตมอดรุ่นใหม่",
+      "สลับเปิด/ปิดมอดหลายรุ่นได้สะดวก (เช่น รุ่นฟอนต์ 1080p และ 2K) โดยไม่ทับกัน"
+    ],
+    "systemRequirements": [
+      "Windows 10 / 11 (64-bit)",
+      "พื้นที่ว่างอย่างน้อย 100 MB สำหรับแคชและไฟล์มอด",
+      "เชื่อมต่ออินเทอร์เน็ตสำหรับซิงค์ฐานข้อมูลมอดจาก Astralia Connect"
+    ],
+    "description": "## เกี่ยวกับ AstraModLoader\n\n**AstraModLoader** คือโปรแกรมจัดการมอดที่ออกแบบให้ทำงานร่วมกับเว็บไซต์ **Astralia Connect** โดยเฉพาะ ช่วยให้ผู้เล่นสามารถติดตั้ง เปิด/ปิด และอัปเดตมอดได้ในคลิกเดียวโดยไม่ต้องแตกไฟล์หรือแก้ไขไฟล์ตั้งค่าเอง\n\n### วิธีใช้งานร่วมกับเว็บไซต์\n1. ดาวน์โหลดและติดตั้ง **AstraModLoader** เวอร์ชันล่าสุด\n2. เปิดหน้ามอดที่ต้องการบนเว็บไซต์ **Astralia Connect**\n3. กดปุ่ม **ติดตั้งผ่าน Astra Mod Loader** ระบบจะส่งลิงก์ \u0007stramod:// เข้าสู่โปรแกรมและติดตั้งให้ทันที\n\n> เมื่อมีอัปเดตเวอร์ชันใหม่ เวอร์ชันล่าสุดจะแทนที่รุ่นเดิมโดยอัตโนมัติ พร้อมบันทึกประวัติการเปลี่ยนแปลงครบถ้วนในแท็บ Changelog",
+    "tags": [
+      "AstraModLoader",
+      "Mod Manager",
+      "Windows",
+      "Auto Update"
+    ],
+    "versions": [],
+    "downloadsCount": 0,
+    "featured": true,
+    "status": "published",
+    "createdAt": "2026-12-14T17:30:24.038Z",
+    "updatedAt": "2026-12-14T17:30:24.038Z"
+  }
+]

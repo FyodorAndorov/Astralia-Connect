@@ -33,6 +33,7 @@ export const DEFAULT_DATABASE: SiteDatabase = {
     defaultLanguage: 'th',
   },
   mods: [],
+  programs: [],
   updates: [],
   ads: [],
   encyclopediaCategories: [],

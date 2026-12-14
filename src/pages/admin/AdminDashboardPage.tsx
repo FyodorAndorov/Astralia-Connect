@@ -36,9 +36,9 @@ export const AdminDashboardPage: React.FC = () => {
       color: 'from-sky-400 to-blue-600',
     },
     {
-      label: 'อัพเดทโปรแกรม',
-      value: db.updates.length,
-      sub: db.updates[0] ? `ล่าสุด v${db.updates[0].version}` : 'ยังไม่มีรุ่น',
+      label: 'โปรแกรมทั้งหมด',
+      value: (db.programs || []).length,
+      sub: `${(db.programs || []).reduce((s, p) => s + p.versions.length, 0)} เวอร์ชัน`,
       icon: Download,
       to: '/admin/updates',
       color: 'from-blue-500 to-blue-700',
@@ -71,7 +71,7 @@ export const AdminDashboardPage: React.FC = () => {
 
   const distribution = [
     { label: 'มอด (Mods)', count: db.mods.length },
-    { label: 'อัพเดทโปรแกรม', count: db.updates.length },
+    { label: 'โปรแกรม & อัพเดท', count: (db.programs || []).length },
     { label: 'โฆษณา / แบนเนอร์', count: db.ads.length },
     { label: 'สารานุกรม (Wiki)', count: db.encyclopedia.length },
     { label: 'บทความ', count: db.articles.length },

@@ -1,54 +1,19 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  AlertTriangle,
-  Check,
+  AppWindow,
+  ArrowRight,
   CheckCircle2,
-  Copy,
   Download,
-  ExternalLink,
+  History,
   Plus,
-  PlusCircle,
-  Shield,
+  Search,
   Sparkles,
-  Wrench,
 } from 'lucide-react';
 import { AdBanner } from '../components/AdBanner';
-import { MarkdownRenderer } from '../components/MarkdownRenderer';
 import { useApp } from '../context/AppContext';
-import type { ChangelogType, DownloadArtifact, ReleaseChannel } from '../types/content';
-import { formatBytes, formatThaiDate, resolveAssetUrl } from '../utils/format';
-
-const CHANGELOG_META: Record<
-  ChangelogType,
-  { label: string; color: string; icon: React.ReactNode }
-> = {
-  added: {
-    label: 'เพิ่มใหม่',
-    color: 'bg-sky-100 text-blue-800 dark:bg-sky-500/20 dark:text-sky-300',
-    icon: <PlusCircle className="h-3.5 w-3.5" />,
-  },
-  improved: {
-    label: 'ปรับปรุง',
-    color: 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300',
-    icon: <Sparkles className="h-3.5 w-3.5" />,
-  },
-  fixed: {
-    label: 'แก้ไขบั๊ก',
-    color: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300',
-    icon: <Wrench className="h-3.5 w-3.5" />,
-  },
-  security: {
-    label: 'ความปลอดภัย',
-    color: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-300',
-    icon: <Shield className="h-3.5 w-3.5" />,
-  },
-  breaking: {
-    label: 'สำคัญ',
-    color: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
-    icon: <AlertTriangle className="h-3.5 w-3.5" />,
-  },
-};
+import type { ReleaseChannel } from '../types/content';
+import { formatNumber, formatThaiDate, resolveAssetUrl } from '../utils/format';
 
 const CHANNEL_BADGE: Record<ReleaseChannel, string> = {
   stable: 'bg-sky-500 text-white',
@@ -58,337 +23,301 @@ const CHANNEL_BADGE: Record<ReleaseChannel, string> = {
 };
 
 export const UpdatesPage: React.FC = () => {
-  const { db, lang, isAdmin, notify } = useApp();
-  const [selectedProduct, setSelectedProduct] = useState<string>('all');
-  const [selectedChannel, setSelectedChannel] = useState<string>('all');
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const { db, lang, isAdmin, recordProgramDownload, notify } = useApp();
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('all');
 
-  const publishedUpdates = useMemo(
+  const publishedPrograms = useMemo(
     () =>
-      db.updates
-        .filter((u) => u.status === 'published')
-        .sort((a, b) => b.releaseDate.localeCompare(a.releaseDate)),
-    [db.updates]
+      (db.programs || [])
+        .filter((p) => p.status === 'published')
+        .sort((a, b) => (a.featured === b.featured ? b.updatedAt.localeCompare(a.updatedAt) : a.featured ? -1 : 1)),
+    [db.programs]
   );
 
-  const products = useMemo(
-    () => Array.from(new Set(publishedUpdates.map((u) => u.productName))),
-    [publishedUpdates]
+  const categories = useMemo(
+    () => Array.from(new Set(publishedPrograms.map((p) => p.category).filter(Boolean))),
+    [publishedPrograms]
   );
 
-  const latestFeatured = useMemo(
-    () => publishedUpdates.find((u) => u.featured) || publishedUpdates[0],
-    [publishedUpdates]
-  );
+  const filteredPrograms = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return publishedPrograms.filter((p) => {
+      if (category !== 'all' && p.category !== category) return false;
+      if (!q) return true;
+      return `${p.name} ${p.tagline} ${p.category} ${p.features.join(' ')} ${p.tags.join(' ')}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [publishedPrograms, category, search]);
 
-  const filteredUpdates = useMemo(
-    () =>
-      publishedUpdates.filter((u) => {
-        if (selectedProduct !== 'all' && u.productName !== selectedProduct) return false;
-        if (selectedChannel !== 'all' && u.channel !== selectedChannel) return false;
-        return true;
-      }),
-    [publishedUpdates, selectedProduct, selectedChannel]
-  );
-
-  const handleDownload = (artifact: DownloadArtifact, version: string) => {
-    if (artifact.url && !artifact.url.startsWith('#download-')) {
-      window.open(resolveAssetUrl(artifact.url), '_blank', 'noopener,noreferrer');
-      notify(`กำลังเปิดลิงก์ดาวน์โหลด ${artifact.fileName}`);
-      return;
-    }
-    const manifest = {
-      file: artifact.fileName,
-      platform: artifact.platform,
-      version,
-      sha256: artifact.sha256,
-      sizeBytes: artifact.fileSizeBytes,
-      note: 'Demo installer manifest — Admin can replace with live GitHub Release binary URL in Admin > อัพเดทโปรแกรม.',
-    };
-    const blob = new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
+  const handleQuickDownload = (
+    e: React.MouseEvent,
+    programId: string,
+    url: string,
+    fileName: string
+  ) => {
+    e.preventDefault();
+    e.stopPropagation();
+    recordProgramDownload(programId);
     const a = document.createElement('a');
-    a.href = url;
-    a.download = `${artifact.fileName}.info.json`;
+    a.href = resolveAssetUrl(url);
+    a.download = fileName || '';
+    if (url.startsWith('http')) {
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    }
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    notify(`ดาวน์โหลดข้อมูลตัวติดตั้ง ${artifact.fileName} สำเร็จ`);
-  };
-
-  const copyHash = async (sha: string, id: string) => {
-    try {
-      await navigator.clipboard.writeText(sha);
-      setCopiedId(id);
-      notify('คัดลอกค่า SHA-256 แล้ว', 'info');
-      setTimeout(() => setCopiedId(null), 1800);
-    } catch {
-      notify('ไม่สามารถคัดลอกได้', 'error');
-    }
+    notify(`กำลังดาวน์โหลด ${fileName || 'โปรแกรม'}`);
   };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      {/* Latest Spotlight Banner */}
-      {latestFeatured && (
-        <section className="mb-10 overflow-hidden rounded-3xl border border-sky-300/60 bg-gradient-to-br from-[#0A2558] via-[#134294] to-[#0EA5E9] p-6 text-white shadow-xl shadow-blue-900/15 sm:p-10">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <div className="space-y-4 lg:col-span-7">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wide backdrop-blur-sm">
-                  รุ่นล่าสุดแนะนำ · {latestFeatured.channel}
-                </span>
-                <span className="font-mono text-xs text-sky-100">
-                  เผยแพร่ {formatThaiDate(latestFeatured.releaseDate, lang)}
-                </span>
-              </div>
-              <h1 className="text-2xl font-extrabold leading-tight sm:text-4xl">
-                {latestFeatured.productName}{' '}
-                <span className="font-mono text-sky-200">v{latestFeatured.version}</span>
-              </h1>
-              <p className="text-sm leading-relaxed text-sky-50/95 sm:text-base">
-                {latestFeatured.summary}
-              </p>
-
-              <ul className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
-                {latestFeatured.highlights.map((h, i) => (
-                  <li key={i} className="flex items-start gap-2 text-xs sm:text-sm text-sky-50">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-sky-300" />
-                    <span>{h}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="flex flex-col justify-center space-y-2.5 rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-md lg:col-span-5">
-              <div className="text-xs font-bold uppercase tracking-wider text-sky-100">
-                ดาวน์โหลดตัวติดตั้งอย่างเป็นทางการ
-              </div>
-              {latestFeatured.downloads.map((dl) => (
-                <button
-                  key={dl.id}
-                  type="button"
-                  onClick={() => handleDownload(dl, latestFeatured.version)}
-                  className="flex w-full items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 text-left text-slate-900 shadow-sm transition hover:bg-sky-50"
-                >
-                  <div className="min-w-0">
-                    <div className="text-sm font-extrabold text-blue-800">{dl.platform}</div>
-                    <div className="truncate text-xs text-slate-500">
-                      {dl.label} · {formatBytes(dl.fileSizeBytes)}
-                    </div>
-                  </div>
-                  <Download className="h-4 w-4 shrink-0 text-sky-600" />
-                </button>
-              ))}
-              {latestFeatured.releaseUrl && (
-                <a
-                  href={latestFeatured.releaseUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 pt-1 text-xs font-bold text-sky-100 hover:text-white"
-                >
-                  หน้าดาวน์โหลด / รายละเอียดเพิ่มเติม
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Filter Bar */}
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-sky-100 bg-white p-4 shadow-xs dark:border-sky-900/70 dark:bg-[#0D1E3B]">
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSelectedProduct('all')}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
-              selectedProduct === 'all'
-                ? 'bg-blue-700 text-white dark:bg-sky-500 dark:text-slate-950'
-                : 'bg-sky-50 text-slate-600 hover:bg-sky-100 dark:bg-sky-950/60 dark:text-slate-300'
-            }`}
+      {/* Page Header */}
+      <div className="mb-8 flex flex-col justify-between gap-4 rounded-3xl border border-sky-200/80 bg-gradient-to-br from-white via-sky-50/70 to-blue-50/80 p-6 shadow-xs dark:border-sky-900/70 dark:from-[#0C1D3B] dark:via-[#0F2347] dark:to-[#0A1831] sm:flex-row sm:items-center sm:p-8">
+        <div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+            <AppWindow className="h-4 w-4" />
+            PROGRAMS &amp; UPDATES
+          </span>
+          <h1 className="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white sm:text-3xl">
+            โปรแกรมและอัพเดทเวอร์ชันล่าสุด
+          </h1>
+          <p className="mt-1.5 max-w-2xl text-sm text-slate-600 dark:text-slate-300">
+            ดูคุณสมบัติเด่น คู่มือใช้งาน และดาวน์โหลดเวอร์ชันล่าสุดของแต่ละโปรแกรม — เวอร์ชันใหม่จะแทนที่รุ่นเก่าโดยอัตโนมัติพร้อมเก็บประวัติ Changelog ครบทุกเวอร์ชัน
+          </p>
+        </div>
+        {isAdmin && (
+          <Link
+            to="/admin/updates?new=1"
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-700 px-5 py-3 text-sm font-bold text-white shadow-md shadow-sky-500/20 hover:from-sky-600 hover:to-blue-800"
           >
-            ทุกโปรแกรม ({publishedUpdates.length})
-          </button>
-          {products.map((prod) => (
+            <Plus className="h-4 w-4" />
+            เพิ่มโปรแกรมใหม่
+          </Link>
+        )}
+      </div>
+
+      {/* Search & Category Filter */}
+      {publishedPrograms.length > 0 && (
+        <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-sky-100 bg-white p-4 shadow-xs dark:border-sky-900/70 dark:bg-[#0D1E3B] sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative flex-1 max-w-md">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-sky-500" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="ค้นหาชื่อโปรแกรม หรือคุณสมบัติ..."
+              className="w-full rounded-xl border border-sky-200 bg-sky-50/40 py-2 pl-10 pr-4 text-sm text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-sky-800 dark:bg-[#08152C] dark:text-white"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
             <button
-              key={prod}
               type="button"
-              onClick={() => setSelectedProduct(prod)}
+              onClick={() => setCategory('all')}
               className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
-                selectedProduct === prod
+                category === 'all'
                   ? 'bg-blue-700 text-white dark:bg-sky-500 dark:text-slate-950'
                   : 'bg-sky-50 text-slate-600 hover:bg-sky-100 dark:bg-sky-950/60 dark:text-slate-300'
               }`}
             >
-              {prod}
+              ทั้งหมด ({publishedPrograms.length})
             </button>
-          ))}
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategory(cat)}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                  category === cat
+                    ? 'bg-blue-700 text-white dark:bg-sky-500 dark:text-slate-950'
+                    : 'bg-sky-50 text-slate-600 hover:bg-sky-100 dark:bg-sky-950/60 dark:text-slate-300'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
         </div>
+      )}
 
-        <div className="flex items-center gap-2">
-          {(['all', 'stable', 'beta', 'hotfix', 'alpha'] as const).map((ch) => (
-            <button
-              key={ch}
-              type="button"
-              onClick={() => setSelectedChannel(ch)}
-              className={`rounded-lg px-2.5 py-1 text-xs font-bold uppercase transition ${
-                selectedChannel === ch
-                  ? 'bg-sky-500 text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-sky-50 dark:bg-slate-800 dark:text-slate-300'
-              }`}
-            >
-              {ch === 'all' ? 'ทุกช่องทาง' : ch}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Release Timeline */}
-      {filteredUpdates.length === 0 ? (
+      {/* Programs List */}
+      {filteredPrograms.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-sky-200 bg-white px-6 py-16 text-center dark:border-sky-800 dark:bg-[#0D1E3B]">
-          <Download className="mx-auto mb-3 h-10 w-10 text-sky-300 dark:text-sky-700" />
+          <AppWindow className="mx-auto mb-3 h-10 w-10 text-sky-300 dark:text-sky-700" />
           <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
-            {publishedUpdates.length === 0 ? 'ยังไม่มีรายการอัพเดทโปรแกรม' : 'ไม่พบรุ่นอัพเดทที่ตรงกับตัวกรอง'}
+            {publishedPrograms.length === 0 ? 'ยังไม่มีโปรแกรมในหมวดนี้' : 'ไม่พบโปรแกรมที่ตรงกับการค้นหา'}
           </h2>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            {publishedUpdates.length === 0
-              ? 'ผู้ดูแลระบบสามารถเพิ่มเวอร์ชันโปรแกรม ช่องทางรุ่น และไฟล์ติดตั้งได้จากแผงควบคุม'
-              : 'ลองเลือกทุกโปรแกรมหรือทุกช่องทางเพื่อดูรายการทั้งหมด'}
+            {publishedPrograms.length === 0
+              ? 'ผู้ดูแลระบบสามารถเพิ่มโปรแกรม คุณสมบัติ และปล่อยอัพเดทพร้อม Changelog ได้จากแผงควบคุม'
+              : 'ลองล้างตัวกรองหรือค้นหาด้วยคำอื่น'}
           </p>
-          {publishedUpdates.length === 0 && (
+          {publishedPrograms.length === 0 && (
             <Link
               to={isAdmin ? '/admin/updates?new=1' : '/admin'}
               className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-5 py-2.5 text-xs font-bold text-white hover:bg-sky-600"
             >
               <Plus className="h-4 w-4" />
-              เพิ่มอัพเดทโปรแกรมแรก
+              เพิ่มโปรแกรมแรก
             </Link>
           )}
         </div>
       ) : (
-      <div className="space-y-8">
-        {filteredUpdates.map((upd) => (
-          <article
-            key={upd.id}
-            className="rounded-3xl border border-sky-100 bg-white p-6 shadow-xs dark:border-sky-900/70 dark:bg-[#0D1E3B] sm:p-8"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-sky-100 pb-5 dark:border-sky-900/60">
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-lg bg-sky-100 px-2.5 py-0.5 text-xs font-extrabold text-blue-800 dark:bg-sky-900/70 dark:text-sky-300">
-                    {upd.productName}
-                  </span>
-                  <span className="font-mono text-sm font-extrabold text-slate-900 dark:text-white">
-                    v{upd.version}
-                  </span>
-                  <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${CHANNEL_BADGE[upd.channel]}`}>
-                    {upd.channel}
-                  </span>
-                </div>
-                <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">{upd.title}</h2>
-                <p className="text-sm text-slate-600 dark:text-slate-300">{upd.summary}</p>
-              </div>
-              <div className="text-right text-xs text-slate-500 dark:text-slate-400">
-                <div>วันที่เผยแพร่</div>
-                <div className="mt-0.5 font-bold text-slate-800 dark:text-slate-200">
-                  {formatThaiDate(upd.releaseDate, lang)}
-                </div>
-              </div>
-            </div>
+        <div className="space-y-6">
+          {filteredPrograms.map((prog) => {
+            const latest = prog.versions.find((v) => v.isLatest) || prog.versions[0];
+            const primaryDownload = latest?.downloads[0];
 
-            {/* Structured Changelog */}
-            <div className="mt-5 space-y-2.5">
-              <h3 className="text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-                รายการการเปลี่ยนแปลง (Changelog)
-              </h3>
-              <ul className="space-y-2">
-                {upd.changelog.map((item) => {
-                  const meta = CHANGELOG_META[item.type] || CHANGELOG_META.improved;
-                  return (
-                    <li
-                      key={item.id}
-                      className="flex items-start gap-2.5 rounded-xl bg-sky-50/40 px-3.5 py-2.5 text-sm text-slate-700 dark:bg-[#09162E] dark:text-slate-200"
-                    >
-                      <span
-                        className={`mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-bold ${meta.color}`}
-                      >
-                        {meta.icon}
-                        {meta.label}
-                      </span>
-                      <span>{item.text}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-
-            {upd.notes && (
-              <div className="mt-5 rounded-2xl border border-sky-100 bg-sky-50/30 p-4 dark:border-sky-900/60 dark:bg-[#09162E]">
-                <MarkdownRenderer content={upd.notes} />
-              </div>
-            )}
-
-            {/* Download Artifacts */}
-            {upd.downloads.length > 0 && (
-              <div className="mt-6">
-                <h3 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-                  ไฟล์ดาวน์โหลดและลายเซ็นตรวจสอบ (Artifacts)
-                </h3>
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-                  {upd.downloads.map((dl) => (
-                    <div
-                      key={dl.id}
-                      className="flex flex-col justify-between rounded-2xl border border-sky-100 bg-white p-4 shadow-2xs dark:border-sky-900/60 dark:bg-[#09162E]"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="rounded-md bg-sky-100 px-2 py-0.5 text-xs font-bold text-blue-700 dark:bg-sky-900/70 dark:text-sky-300">
-                            {dl.platform}
-                          </span>
-                          <span className="font-mono text-xs text-slate-400">
-                            {formatBytes(dl.fileSizeBytes)}
-                          </span>
-                        </div>
-                        <div className="mt-2 text-sm font-bold text-slate-900 dark:text-white">{dl.label}</div>
-                        <div className="mt-0.5 truncate font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                          {dl.fileName}
-                        </div>
+            return (
+              <article
+                key={prog.id}
+                className="group overflow-hidden rounded-3xl border border-sky-100 bg-white shadow-xs transition hover:border-sky-300 hover:shadow-xl hover:shadow-sky-500/10 dark:border-sky-900/70 dark:bg-[#0D1E3B]"
+              >
+                <div className="grid grid-cols-1 lg:grid-cols-12">
+                  {/* Cover */}
+                  <Link
+                    to={`/programs/${prog.slug}`}
+                    className="relative aspect-[16/10] overflow-hidden bg-sky-50 lg:col-span-4 lg:aspect-auto dark:bg-slate-900"
+                  >
+                    {prog.coverImage ? (
+                      <img
+                        src={resolveAssetUrl(prog.coverImage)}
+                        alt={prog.name}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full min-h-[200px] w-full items-center justify-center bg-gradient-to-br from-sky-500 via-blue-600 to-blue-800 text-white">
+                        <AppWindow className="h-16 w-16 opacity-90" />
                       </div>
-                      <div className="mt-3 flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleDownload(dl, upd.version)}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-blue-700 px-3 py-2 text-xs font-bold text-white hover:bg-blue-800 dark:bg-sky-500 dark:text-slate-950"
+                    )}
+                    <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+                      {prog.category && (
+                        <span className="rounded-lg bg-white/92 px-2.5 py-1 text-[11px] font-bold text-blue-700 backdrop-blur-sm dark:bg-[#091833]/90 dark:text-sky-300">
+                          {prog.category}
+                        </span>
+                      )}
+                      {prog.featured && (
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-sky-500 px-2 py-1 text-[11px] font-bold text-white">
+                          <Sparkles className="h-3 w-3" />
+                          แนะนำ
+                        </span>
+                      )}
+                    </div>
+                  </Link>
+
+                  {/* Program Profile, Features & Latest Version */}
+                  <div className="flex flex-col justify-between p-6 lg:col-span-8">
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Link
+                            to={`/programs/${prog.slug}`}
+                            className="text-xl font-extrabold text-slate-900 hover:text-blue-700 dark:text-white dark:hover:text-sky-300"
+                          >
+                            {prog.name}
+                          </Link>
+                          {latest && (
+                            <>
+                              <span className="rounded-lg bg-blue-700 px-2.5 py-0.5 font-mono text-xs font-extrabold text-white">
+                                v{latest.version}
+                              </span>
+                              <span
+                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${CHANNEL_BADGE[latest.channel]}`}
+                              >
+                                {latest.channel}
+                              </span>
+                            </>
+                          )}
+                        </div>
+                        {latest && (
+                          <span className="text-xs text-slate-500 dark:text-slate-400">
+                            อัพเดทล่าสุด {formatThaiDate(latest.releaseDate, lang)}
+                          </span>
+                        )}
+                      </div>
+
+                      {prog.tagline && (
+                        <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                          {prog.tagline}
+                        </p>
+                      )}
+
+                      {/* Key Features Preview */}
+                      {prog.features.length > 0 && (
+                        <div className="mt-4">
+                          <div className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                            คุณสมบัติเด่น
+                          </div>
+                          <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                            {prog.features.slice(0, 4).map((feat, idx) => (
+                              <li
+                                key={idx}
+                                className="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-200"
+                              >
+                                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-500" />
+                                <span className="line-clamp-1">{feat}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {/* Latest Update Summary Strip */}
+                      {latest && (latest.summary || latest.changelog.length > 0) && (
+                        <div className="mt-4 rounded-xl border border-sky-100 bg-sky-50/50 px-3.5 py-2.5 text-xs text-slate-600 dark:border-sky-900/60 dark:bg-[#09162E] dark:text-slate-300">
+                          <span className="font-bold text-blue-700 dark:text-sky-300">
+                            อัพเดท v{latest.version}:{' '}
+                          </span>
+                          {latest.summary || latest.changelog[0]?.text}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Footer Actions */}
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-sky-100 pt-4 dark:border-sky-900/60">
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+                        <span className="inline-flex items-center gap-1">
+                          <Download className="h-3.5 w-3.5 text-sky-500" />
+                          {formatNumber(prog.downloadsCount || 0)} ดาวน์โหลด
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <History className="h-3.5 w-3.5 text-blue-500" />
+                          {prog.versions.length} เวอร์ชัน (Changelog)
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          to={`/programs/${prog.slug}`}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-white px-4 py-2 text-xs font-bold text-blue-700 transition hover:bg-sky-50 dark:border-sky-800 dark:bg-[#08152C] dark:text-sky-300"
                         >
-                          <Download className="h-3.5 w-3.5" />
-                          ดาวน์โหลด
-                        </button>
-                        {dl.sha256 && (
+                          ดูคุณสมบัติ &amp; Changelog
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                        {primaryDownload?.url && latest && (
                           <button
                             type="button"
-                            onClick={() => copyHash(dl.sha256, dl.id)}
-                            title="คัดลอก SHA-256"
-                            className="inline-flex items-center gap-1 rounded-xl border border-sky-200 px-2.5 py-2 text-xs font-bold text-slate-600 hover:border-sky-400 dark:border-sky-800 dark:text-slate-300"
+                            onClick={(e) =>
+                              handleQuickDownload(e, prog.id, primaryDownload.url, primaryDownload.fileName)
+                            }
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-700 px-4 py-2 text-xs font-bold text-white shadow-sm shadow-sky-500/20 hover:from-sky-600 hover:to-blue-800"
                           >
-                            {copiedId === dl.id ? (
-                              <Check className="h-3.5 w-3.5 text-sky-500" />
-                            ) : (
-                              <Copy className="h-3.5 w-3.5" />
-                            )}
-                            SHA
+                            <Download className="h-3.5 w-3.5" />
+                            ดาวน์โหลด v{latest.version}
                           </button>
                         )}
                       </div>
                     </div>
-                  ))}
+                  </div>
                 </div>
-              </div>
-            )}
-          </article>
-        ))}
-      </div>
+              </article>
+            );
+          })}
+        </div>
       )}
 
       <div className="mt-10">

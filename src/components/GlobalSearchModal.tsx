@@ -73,6 +73,23 @@ export const GlobalSearchModal: React.FC = () => {
       }
     }
 
+    for (const p of db.programs || []) {
+      if (p.status !== 'published') continue;
+      const latest = p.versions.find((v) => v.isLatest) || p.versions[0];
+      const hay = `${p.name} ${p.tagline} ${p.category} ${p.features.join(' ')} ${p.tags.join(' ')}`.toLowerCase();
+      if (!q || hay.includes(q)) {
+        list.push({
+          id: `p-${p.id}`,
+          type: 'update',
+          typeLabel: 'โปรแกรม',
+          title: p.name,
+          subtitle: p.tagline,
+          to: `/programs/${p.slug}`,
+          badge: latest ? `v${latest.version}` : p.category,
+        });
+      }
+    }
+
     for (const u of db.updates) {
       if (u.status !== 'published') continue;
       const hay = `${u.title} ${u.productName} ${u.version} ${u.summary} ${u.channel}`.toLowerCase();
