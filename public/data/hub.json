@@ -1,0 +1,170 @@
+{
+  "resources": [
+    {
+      "id": "res-mod-template",
+      "title": "Astralia Mod Starter Template",
+      "description": "เทมเพลตโปรเจกต์เริ่มต้นสำหรับสร้างมอดพร้อม manifest.json v2 และสคริปต์แพ็กไฟล์อัตโนมัติ",
+      "url": "https://github.com/astralia-connect",
+      "category": "tool",
+      "badge": "GitHub Template",
+      "icon": "code",
+      "featured": true,
+      "active": true
+    },
+    {
+      "id": "res-discord",
+      "title": "Discord ชุมชน Astralia Connect",
+      "description": "ห้องพูดคุยแลกเปลี่ยน แจ้งบั๊ก โชว์ผลงานมอด และรับความช่วยเหลือจากทีมงาน",
+      "url": "https://discord.gg/astralia-connect",
+      "category": "community",
+      "badge": "ออนไลน์ 24 ชม.",
+      "icon": "message",
+      "featured": true,
+      "active": true
+    },
+    {
+      "id": "res-sdk-docs",
+      "title": "คู่มือ Astralia Core SDK & API",
+      "description": "เอกสารอ้างอิงสำหรับนักพัฒนาที่ต้องการสร้างปลั๊กอินหรือเชื่อมต่อข้อมูลกับ Launcher",
+      "url": "#/encyclopedia/manifest-schema-v2",
+      "category": "guide",
+      "badge": "เอกสารเทคนิค",
+      "icon": "compass",
+      "featured": true,
+      "active": true
+    },
+    {
+      "id": "res-verify-tool",
+      "title": "คู่มือตรวจสอบความปลอดภัยไฟล์ SHA-256",
+      "description": "เรียนรู้วิธีตรวจสอบไฟล์มอดและโปรแกรมที่ดาวน์โหลดให้ปลอดภัยก่อนใช้งานจริง",
+      "url": "#/encyclopedia/sha256-integrity",
+      "category": "guide",
+      "badge": "ความปลอดภัย",
+      "icon": "shield",
+      "featured": false,
+      "active": true
+    },
+    {
+      "id": "res-partner-mirror",
+      "title": "Astralia Global Mirror Network",
+      "description": "เครือข่ายโฮสต์ไฟล์สำรองผ่าน GitHub Releases เพื่อการดาวน์โหลดที่รวดเร็วทั่วโลก",
+      "url": "#/updates",
+      "category": "partner",
+      "badge": "พันธมิตรโฮสติ้ง",
+      "icon": "globe",
+      "featured": false,
+      "active": true
+    },
+    {
+      "id": "res-quick-admin",
+      "title": "ศูนย์ควบคุมผู้ดูแลระบบ (Admin CMS)",
+      "description": "เข้าถึงเครื่องมืออัพโหลดมอด เผยแพร่อัพเดท จัดการโฆษณา สารานุกรม และซิงค์ GitHub",
+      "url": "#/admin",
+      "category": "tool",
+      "badge": "สำหรับแอดมิน",
+      "icon": "zap",
+      "featured": false,
+      "active": true
+    }
+  ],
+  "faqs": [
+    {
+      "id": "faq-1",
+      "question": "เว็บไซต์ Astralia Connect โฮสต์บน GitHub Pages อย่างไร และฟรีจริงหรือไม่?",
+      "answer": "ใช่ครับ เว็บไซต์ออกแบบเป็น Static Web Application ที่โฮสต์ฟรีผ่าน GitHub Pages พร้อมไฟล์ .github/workflows/deploy.yml สำหรับ Build และ Deploy อัตโนมัติทุกครั้งที่มีการอัพเดทข้อมูลหรือโค้ด",
+      "category": "โฮสติ้ง & GitHub",
+      "order": 1,
+      "active": true
+    },
+    {
+      "id": "faq-2",
+      "question": "ผู้ดูแลระบบสามารถอัพโหลดมอด แก้ไขบทความ หรือเพิ่มโฆษณาผ่านหน้าเว็บได้อย่างไร?",
+      "answer": "ผู้ดูแลสามารถเข้าสู่หน้า /admin เพื่อจัดการมอด อัพเดทโปรแกรม แบนเนอร์โฆษณา สารานุกรม บทความ และตั้งค่าเว็บได้ทันที หากเชื่อมต่อ GitHub Personal Access Token ระบบจะสามารถกดปุ่ม \"เผยแพร่ขึ้น GitHub\" เพื่อ Commit ข้อมูลและไฟล์เข้า Repository ได้ในคลิกเดียว",
+      "category": "ผู้ดูแลระบบ",
+      "order": 2,
+      "active": true
+    },
+    {
+      "id": "faq-3",
+      "question": "หากต้องการอัพโหลดไฟล์มอดขนาดใหญ่ (เกิน 25 MB) ควรทำอย่างไร?",
+      "answer": "สำหรับไฟล์ขนาดเล็ก (รูปภาพหรือมอดขนาดไม่เกิน ~10 MB) สามารถอัพโหลดเข้า GitHub Repository ผ่านแผงผู้ดูแลได้โดยตรง ส่วนไฟล์ขนาดใหญ่แนะนำให้อัพโหลดผ่าน GitHub Releases (รองรับได้ถึง 2 GB ต่อไฟล์ฟรี) แล้วนำลิงก์ดาวน์โหลดมาใส่ในฟอร์มมอดพร้อมค่า SHA-256",
+      "category": "การอัพโหลดมอด",
+      "order": 3,
+      "active": true
+    },
+    {
+      "id": "faq-4",
+      "question": "ผู้เยี่ยมชมต้องสมัครสมาชิกก่อนดาวน์โหลดมอดหรืออ่านสารานุกรมหรือไม่?",
+      "answer": "ไม่ต้องสมัครสมาชิกครับ ผู้เยี่ยมชมสามารถค้นหา ดาวน์โหลดมอด อ่านสารานุกรม บทความ กดถูกใจ และบันทึกรายการโปรด (Bookmark) ไว้ในเบราว์เซอร์ได้ทันทีฟรีทุกฟีเจอร์",
+      "category": "ผู้เยี่ยมชม",
+      "order": 4,
+      "active": true
+    },
+    {
+      "id": "faq-5",
+      "question": "สามารถสลับโหมดกลางวันและโหมดกลางคืนได้ตรงไหน?",
+      "answer": "คลิกไอคอนพระอาทิตย์/พระจันทร์บนแถบนำทางด้านบนขวา (หรือในแถบด้านบนของหน้าผู้ดูแลระบบ) ระบบจะจดจำค่าที่เลือกไว้ให้โดยอัตโนมัติในครั้งถัดไป",
+      "category": "การใช้งานทั่วไป",
+      "order": 5,
+      "active": true
+    }
+  ],
+  "statuses": [
+    {
+      "id": "st-pages",
+      "name": "GitHub Pages Web Portal",
+      "description": "ระบบให้บริการหน้าเว็บและไฟล์เนื้อหา Static หลัก",
+      "status": "operational",
+      "uptime": "99.98%",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "st-cdn",
+      "name": "Mod & Release Download Mirror",
+      "description": "โหนดกระจายไฟล์ดาวน์โหลดมอดและตัวติดตั้งโปรแกรม",
+      "status": "operational",
+      "uptime": "99.95%",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "st-sync",
+      "name": "GitHub CMS Sync Engine",
+      "description": "ระบบเชื่อมต่อ GitHub API สำหรับเผยแพร่เนื้อหาจากหน้าแอดมิน",
+      "status": "operational",
+      "uptime": "99.99%",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "st-search",
+      "name": "Instant Global Search Index",
+      "description": "ดัชนีค้นหาด่วน (Ctrl+K) ครอบคลุมมอด สารานุกรม และบทความ",
+      "status": "operational",
+      "uptime": "100.0%",
+      "updatedAt": "2026-12-14"
+    }
+  ],
+  "announcements": [
+    {
+      "id": "ann-1",
+      "title": "เปิดตัว Astralia Connect พอร์ทัลโฉมใหม่ พร้อมธีมฟ้า-น้ำเงิน-ขาวและระบบจัดการแอดมินบน GitHub",
+      "body": "ยินดีต้อนรับสู่เวอร์ชันใหม่ล่าสุด! รองรับทั้งโหมดกลางวันและกลางคืน ค้นหาทั้งเว็บด้วย Ctrl+K พร้อมระบบอัพโหลดมอด อัพเดทโปรแกรม โฆษณา สารานุกรม และบทความครบในที่เดียว",
+      "type": "release",
+      "date": "2026-12-14",
+      "pinned": true,
+      "active": true,
+      "linkUrl": "#/updates",
+      "linkLabel": "ดูรายละเอียดอัพเดท"
+    },
+    {
+      "id": "ann-2",
+      "title": "กิจกรรมประกวดสร้างมอด Astralia Winter Jam 2026",
+      "body": "ส่งผลงานมอดในหมวด UI, แสงเงา หรือเครื่องมือเสริมภายในสิ้นเดือนธันวาคมนี้ เพื่อรับตำแหน่ง Featured Spotlight บนหน้าแรกของ Astralia Connect",
+      "type": "event",
+      "date": "2026-12-09",
+      "pinned": false,
+      "active": true,
+      "linkUrl": "#/mods",
+      "linkLabel": "ดูคลังมอดทั้งหมด"
+    }
+  ]
+}

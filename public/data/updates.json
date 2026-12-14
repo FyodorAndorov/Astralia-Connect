@@ -1,0 +1,170 @@
+[
+  {
+    "id": "upd-launcher-320",
+    "slug": "astralia-launcher-v3-2-0",
+    "productName": "Astralia Connect Launcher",
+    "version": "3.2.0",
+    "channel": "stable",
+    "title": "Astralia Connect Launcher v3.2.0 — ติดตั้งมอดคลิกเดียว & ซิงค์ GitHub",
+    "summary": "อัพเดทใหญ่ประจำไตรมาส เพิ่มระบบตรวจสอบไฟล์ SHA-256 อัตโนมัติ, โปรไฟล์ชุดมอดแยกอิสระ และอินเทอร์เฟซโหมดกลางวัน-กลางคืนที่รวดเร็วขึ้น 2 เท่า",
+    "releaseDate": "2026-12-12",
+    "highlights": [
+      "ติดตั้งและอัพเดทมอดจากคลัง Astralia Connect ได้ในคลิกเดียว",
+      "ตรวจสอบ SHA-256 อัตโนมัติทุกไฟล์ก่อนติดตั้งเพื่อความปลอดภัยสูงสุด",
+      "สลับโหมดกลางวัน/กลางคืนตามระบบปฏิบัติการอัตโนมัติ",
+      "ลดการใช้หน่วยความจำพื้นหลังลง 42%"
+    ],
+    "changelog": [
+      {
+        "id": "cl-1",
+        "type": "added",
+        "text": "รองรับการนำเข้าชุดมอด (Modpack Profile) ผ่านไฟล์ JSON และลิงก์ GitHub"
+      },
+      {
+        "id": "cl-2",
+        "type": "added",
+        "text": "เพิ่มระบบตรวจสอบความสมบูรณ์ของไฟล์ SHA-256 อัตโนมัติก่อนรันมอด"
+      },
+      {
+        "id": "cl-3",
+        "type": "improved",
+        "text": "ปรับปรุงความเร็วในการดึงรายการอัพเดทจาก GitHub Releases เร็วขึ้น 2.4 เท่า"
+      },
+      {
+        "id": "cl-4",
+        "type": "improved",
+        "text": "ปรับโฉมธีมฟ้า-น้ำเงิน-ขาวและรองรับฟอนต์ภาษาไทยความคมชัดสูงบนจอ HiDPI"
+      },
+      {
+        "id": "cl-5",
+        "type": "fixed",
+        "text": "แก้ไขปัญหาดาวน์โหลดหยุดชะงักเมื่อสลับเครือข่าย Wi-Fi ระหว่างโหลดไฟล์ขนาดใหญ่"
+      },
+      {
+        "id": "cl-6",
+        "type": "security",
+        "text": "อัพเกรดไลบรารี TLS และการตรวจสอบลายเซ็นดิจิทัลของแพ็กเกจปลั๊กอิน"
+      }
+    ],
+    "downloads": [
+      {
+        "id": "dl-win-320",
+        "platform": "Windows",
+        "label": "Windows 10/11 (x64 Installer)",
+        "fileName": "AstraliaConnect-Setup-3.2.0-x64.exe",
+        "fileSizeBytes": 68450000,
+        "sha256": "9f8e7d6c5b4a392817161514131211100f0e0d0c0b0a09080706050403020100",
+        "url": "#download-launcher-win-320"
+      },
+      {
+        "id": "dl-mac-320",
+        "platform": "macOS",
+        "label": "macOS Universal (Apple Silicon & Intel)",
+        "fileName": "AstraliaConnect-3.2.0-universal.dmg",
+        "fileSizeBytes": 74120000,
+        "sha256": "1a2b3c4d5e6f708192a3b4c5d6e7f809102132435465768798a9bacbdcedfe0f",
+        "url": "#download-launcher-mac-320"
+      },
+      {
+        "id": "dl-linux-320",
+        "platform": "Linux",
+        "label": "Linux AppImage (x86_64)",
+        "fileName": "AstraliaConnect-3.2.0-x86_64.AppImage",
+        "fileSizeBytes": 64900000,
+        "sha256": "5566778899aabbccddeeff00112233445566778899aabbccddeeff0011223344",
+        "url": "#download-launcher-linux-320"
+      }
+    ],
+    "notes": "### คำแนะนำก่อนอัพเกรดจาก v3.1.x\nผู้ใช้เวอร์ชัน 3.1.x สามารถติดตั้งทับได้ทันทีโดยโปรไฟล์มอดและการตั้งค่าทั้งหมดจะถูกย้ายมาโดยอัตโนมัติ (แนะนำให้สำรองโปรไฟล์ไว้ก่อนในเมนู `Settings > Backup`)",
+    "featured": true,
+    "status": "published",
+    "releaseUrl": "https://github.com/astralia-connect/launcher/releases/tag/v3.2.0"
+  },
+  {
+    "id": "upd-studio-280b",
+    "slug": "astralia-mod-studio-v2-8-0-beta",
+    "productName": "Astralia Mod Studio",
+    "version": "2.8.0-beta.2",
+    "channel": "beta",
+    "title": "Astralia Mod Studio v2.8.0 Beta — เครื่องมือแพ็กมอดและพรีวิว Manifest",
+    "summary": "รุ่นทดสอบสำหรับนักพัฒนามอด มาพร้อมตัวช่วยสร้างไฟล์ manifest.json เวอร์ชัน 2, เครื่องมือบีบอัดภาพอัตโนมัติ และปุ่มส่งออกขึ้น GitHub Releases",
+    "releaseDate": "2026-12-06",
+    "highlights": [
+      "ตัวตรวจสอบความถูกต้องของ manifest.json แบบเรียลไทม์",
+      "คำนวณ SHA-256 และสร้างไฟล์แพ็กเกจ .zip / .pak ในขั้นตอนเดียว",
+      "พรีวิวการ์ดมอดก่อนอัพโหลดเข้า Astralia Connect"
+    ],
+    "changelog": [
+      {
+        "id": "cl-s1",
+        "type": "added",
+        "text": "เพิ่ม Schema Validator สำหรับ Manifest v2 พร้อมคำแนะนำแก้ข้อผิดพลาดภาษาไทย"
+      },
+      {
+        "id": "cl-s2",
+        "type": "added",
+        "text": "เพิ่มคำสั่งส่งออก Release Bundle สำหรับอัพโหลดเข้าคลัง Astralia Connect"
+      },
+      {
+        "id": "cl-s3",
+        "type": "fixed",
+        "text": "แก้ไขปัญหาไฟล์ชื่อภาษาไทยในซิปแสดงผลผิดพลาดบน macOS"
+      }
+    ],
+    "downloads": [
+      {
+        "id": "dl-studio-portable",
+        "platform": "Portable",
+        "label": "Cross-Platform Portable Archive (.zip)",
+        "fileName": "AstraliaModStudio-2.8.0-beta.2-portable.zip",
+        "fileSizeBytes": 41200000,
+        "sha256": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+        "url": "#download-studio-280b"
+      }
+    ],
+    "notes": "รุ่น Beta เหมาะสำหรับผู้พัฒนาและผู้ทดสอบ หากพบบั๊กสามารถแจ้งผ่านหน้า ชุมชน & อื่นๆ ได้ทันที",
+    "featured": false,
+    "status": "published",
+    "releaseUrl": "https://github.com/astralia-connect/mod-studio/releases"
+  },
+  {
+    "id": "upd-launcher-314",
+    "slug": "astralia-launcher-v3-1-4-hotfix",
+    "productName": "Astralia Connect Launcher",
+    "version": "3.1.4",
+    "channel": "hotfix",
+    "title": "Astralia Connect Launcher v3.1.4 — แก้ไขด่วนระบบสำรองมิเรอร์ดาวน์โหลด",
+    "summary": "แพตช์แก้ไขด่วนเพื่อเพิ่มความเสถียรของเซิร์ฟเวอร์มิเรอร์และการสลับโหนดอัตโนมัติในโซนเอเชียตะวันออกเฉียงใต้",
+    "releaseDate": "2026-11-24",
+    "highlights": [
+      "สลับมิเรอร์สำรองอัตโนมัติเมื่อเชื่อมต่อช้า",
+      "แก้ไขบั๊กแคชไอคอนมอดไม่อัพเดท"
+    ],
+    "changelog": [
+      {
+        "id": "cl-h1",
+        "type": "fixed",
+        "text": "แก้ไขปัญหาดาวน์โหลดช้าในบางเครือข่ายด้วยการเพิ่ม Fallback Mirror CDN"
+      },
+      {
+        "id": "cl-h2",
+        "type": "fixed",
+        "text": "แก้ไขบั๊กภาพหน้าปกมอดไม่รีเฟรชหลังอัพเดทเวอร์ชันใหม่"
+      }
+    ],
+    "downloads": [
+      {
+        "id": "dl-win-314",
+        "platform": "Windows",
+        "label": "Windows Patcher (x64)",
+        "fileName": "AstraliaConnect-3.1.4-patch.exe",
+        "fileSizeBytes": 18540000,
+        "sha256": "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff",
+        "url": "#download-launcher-win-314"
+      }
+    ],
+    "notes": "แนะนำให้อัพเกรดเป็นเวอร์ชัน 3.2.0 เพื่อรับฟีเจอร์ล่าสุดครบถ้วน",
+    "featured": false,
+    "status": "published"
+  }
+]

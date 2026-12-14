@@ -1,0 +1,290 @@
+{
+  "categories": [
+    {
+      "id": "cat-core",
+      "slug": "core-systems",
+      "name": "ระบบพื้นฐาน (Core Systems)",
+      "description": "โครงสร้างหลักของ Astralia Connect, Mod Loader และระบบการทำงานเบื้องหลัง",
+      "icon": "cpu",
+      "accent": "sky"
+    },
+    {
+      "id": "cat-modding",
+      "slug": "mod-architecture",
+      "name": "สถาปัตยกรรมมอด (Modding Docs)",
+      "description": "คู่มือมาตรฐานไฟล์ Manifest, Shader Pipeline และแนวทางพัฒนามอด",
+      "icon": "layers",
+      "accent": "blue"
+    },
+    {
+      "id": "cat-compendium",
+      "slug": "astral-compendium",
+      "name": "สารานุกรมโลก & ไอเทม",
+      "description": "รวบรวมองค์ความรู้ ประวัติศาสตร์ วัตถุดิบ และสารานุกรมเชิงลึกในจักรวาล Astralia",
+      "icon": "sparkles",
+      "accent": "cyan"
+    },
+    {
+      "id": "cat-security",
+      "slug": "security-hosting",
+      "name": "ความปลอดภัย & โฮสติ้ง GitHub",
+      "description": "การตรวจสอบไฟล์ SHA-256, การตั้งค่า GitHub Pages และระบบ CMS ไร้เซิร์ฟเวอร์",
+      "icon": "shield",
+      "accent": "indigo"
+    }
+  ],
+  "entries": [
+    {
+      "id": "wiki-mod-loader",
+      "slug": "astralia-mod-loader",
+      "title": "สถาปัตยกรรม Astralia Mod Loader",
+      "subtitle": "กลไกการโหลด จัดลำดับ และแยกแซนด์บ็อกซ์มอดอย่างปลอดภัย",
+      "categoryId": "cat-core",
+      "summary": "อธิบายลำดับขั้นตอนการทำงานของ Astralia Mod Loader ตั้งแต่การอ่าน Manifest, การแก้ Dependency ไปจนถึงการสลับโหลดทรัพยากรแบบเรียลไทม์",
+      "content": "## ภาพรวมการทำงาน\n\n**Astralia Mod Loader (AML)** ทำหน้าที่เป็นชั้นกลางระหว่างโปรแกรมหลักและมอดเสริมที่ผู้ใช้ติดตั้ง โดยออกแบบให้ทำงานแบบ **Non-destructive Overlay** จึงไม่แก้ไขไฟล์ต้นฉบับของโปรแกรม\n\n## ขั้นตอนการเริ่มต้น (Boot Lifecycle)\n\n1. **Discovery Phase**: สแกนโฟลเดอร์ `mods/` และอ่านไฟล์ [[manifest-schema-v2|manifest.json]] ของแต่ละมอด\n2. **Integrity Check**: คำนวณค่าแฮช [[sha256-integrity|SHA-256]] เพื่อยืนยันว่าไฟล์ไม่เสียหายหรือถูกดัดแปลง\n3. **Dependency Graph**: จัดเรียงลำดับการโหลดตามความสัมพันธ์ `requires` และ `loadAfter`\n4. **Mount & Initialize**: เชื่อมต่อทรัพยากร UI, Shader และสคริปต์เข้ากับระบบหลัก\n\n## ตารางลำดับความสำคัญของการโหลด\n\n| ระดับชั้น (Layer) | ประเภทมอด | ลำดับการโหลด |\n| --- | --- | --- |\n| Layer 0 | Core Engine / Performance (เช่น StarForge) | โหลดก่อนสุด |\n| Layer 1 | Library & Shared Assets | โหลดรองลงมา |\n| Layer 2 | Gameplay & Content Mods | โหลดตามลำดับตัวอักษร/Dependency |\n| Layer 3 | UI & Shaders (เช่น Prism UI, Aurora) | โหลดท้ายสุดเพื่อทับทรัพยากรภาพ |\n\n> หากมอดสองตัวปรับแก้ทรัพยากรเดียวกัน ตัวที่อยู่ลำดับหลังกว่าจะเป็นฝ่ายมีผลใช้งาน (Last-wins policy)",
+      "infobox": [
+        {
+          "label": "รหัสโมดูล",
+          "value": "AML-Core v2.4"
+        },
+        {
+          "label": "ภาษาหลัก",
+          "value": "TypeScript / Rust"
+        },
+        {
+          "label": "รูปแบบไฟล์ที่รองรับ",
+          "value": ".zip, .pak, .amod"
+        },
+        {
+          "label": "สถานะ",
+          "value": "Stable (ใช้งานจริง)"
+        },
+        {
+          "label": "ผู้ดูแลหลัก",
+          "value": "Astralia Core Team"
+        }
+      ],
+      "tags": [
+        "Mod Loader",
+        "Architecture",
+        "Core",
+        "Lifecycle"
+      ],
+      "relatedSlugs": [
+        "manifest-schema-v2",
+        "sha256-integrity"
+      ],
+      "author": "Astralia Core Team",
+      "status": "published",
+      "featured": true,
+      "views": 8420,
+      "createdAt": "2026-09-01T08:00:00Z",
+      "updatedAt": "2026-12-10T10:00:00Z"
+    },
+    {
+      "id": "wiki-manifest-v2",
+      "slug": "manifest-schema-v2",
+      "title": "โครงสร้างไฟล์ manifest.json เวอร์ชัน 2",
+      "subtitle": "มาตรฐานข้อมูลกำกับมอดสำหรับนักพัฒนาบน Astralia Connect",
+      "categoryId": "cat-modding",
+      "summary": "เอกสารอ้างอิงโครงสร้างฟิลด์บังคับและฟิลด์เสริมของ manifest.json เวอร์ชัน 2 สำหรับแพ็กเกจมอดทุกประเภท",
+      "content": "## โครงสร้างพื้นฐาน\n\nทุกแพ็กเกจมอดที่เผยแพร่บน **Astralia Connect** จำเป็นต้องมีไฟล์ `manifest.json` ไว้ที่โฟลเดอร์บนสุดของไฟล์แพ็กเกจ\n\n```json\n{\n  \"schemaVersion\": 2,\n  \"id\": \"astralia.prism-ui\",\n  \"name\": \"Astralia Prism UI Overhaul\",\n  \"version\": \"2.4.0\",\n  \"author\": \"Naphat Starweaver\",\n  \"compatibleCore\": \">=3.0.0 <4.0.0\",\n  \"requires\": [\n    { \"id\": \"astralia.mod-loader\", \"version\": \">=2.4.0\" }\n  ],\n  \"entryPoints\": {\n    \"ui\": \"assets/prism-theme.json\"\n  }\n}\n```\n\n## รายละเอียดฟิลด์สำคัญ\n\n- **id**: รหัสเฉพาะแบบ reverse-domain ห้ามซ้ำกับมอดอื่น\n- **version**: ใช้มาตรฐาน Semantic Versioning (`MAJOR.MINOR.PATCH`)\n- **compatibleCore**: ระบุช่วงเวอร์ชันโปรแกรมที่รองรับ\n- **requires**: ระบุมอดหรือไลบรารีที่จำเป็นต้องติดตั้งร่วมกัน\n\n## การตรวจสอบก่อนอัพโหลด\n\nสามารถทดสอบความถูกต้องได้ผ่าน **Astralia Mod Studio** หรือระบบตรวจสอบอัตโนมัติในหน้าผู้ดูแลระบบของเว็บไซต์นี้",
+      "infobox": [
+        {
+          "label": "เวอร์ชัน Schema",
+          "value": "v2.0"
+        },
+        {
+          "label": "รูปแบบไฟล์",
+          "value": "UTF-8 JSON"
+        },
+        {
+          "label": "เครื่องมือตรวจสอบ",
+          "value": "Astralia Mod Studio"
+        },
+        {
+          "label": "อัพเดทล่าสุด",
+          "value": "ธ.ค. 2026"
+        }
+      ],
+      "tags": [
+        "Manifest",
+        "JSON",
+        "SDK",
+        "Developer"
+      ],
+      "relatedSlugs": [
+        "astralia-mod-loader",
+        "prism-shader-pipeline"
+      ],
+      "author": "Naphat Starweaver",
+      "status": "published",
+      "featured": true,
+      "views": 6190,
+      "createdAt": "2026-09-14T08:00:00Z",
+      "updatedAt": "2026-12-06T09:00:00Z"
+    },
+    {
+      "id": "wiki-shader-pipeline",
+      "slug": "prism-shader-pipeline",
+      "title": "ระบบ Shader Pipeline และแสงสีใน Astralia",
+      "subtitle": "เจาะลึกการเรนเดอร์แสงออโรร่า เงาเมฆ และการสะท้อนผิวน้ำ",
+      "categoryId": "cat-modding",
+      "summary": "ทำความเข้าใจขั้นตอน Deferred Rendering, Post-processing และวิธีปรับแต่งพารามิเตอร์ Shader ให้ได้ภาพสวยงามโดยไม่กินสเปกเครื่อง",
+      "content": "## สถาปัตยกรรม Deferred Rendering\n\nเอนจินกราฟิกใน Astralia ใช้สถาปัตยกรรม **Deferred Shading** ร่วมกับ Forward Transparency Pass สำหรับพื้นผิวกระจกและน้ำ\n\n## ลำดับการทำงานของเฟรม\n\n1. **G-Buffer Pass**: เก็บข้อมูลสีพื้นฐาน (Albedo), ความหยาบ (Roughness), Normal และ Depth\n2. **Shadow Cascade Pass**: คำนวณเงาแสงอาทิตย์และแสงจันทร์ 3 ระดับระยะทาง\n3. **Volumetric Sky & Aurora Pass**: เรนเดอร์ม่านแสงออโรร่าและเมฆหลายชั้น\n4. **Post-Processing**: ปรับ Bloom, Tone Mapping และ Anti-Aliasing (TAA / SMAA)\n\n## เคล็ดลับเพิ่มประสิทธิภาพ\n\n- ลด `shadowResolution` จาก `4096` เหลือ `2048` ช่วยประหยัด VRAM ได้มากกว่า 40%\n- เปิดใช้ร่วมกับมอด **StarForge Performance Engine** เพื่อควบคุม Frame Pacing ให้สม่ำเสมอ",
+      "infobox": [
+        {
+          "label": "Graphics API",
+          "value": "Vulkan 1.2 / DX12"
+        },
+        {
+          "label": "เรนเดอร์หลัก",
+          "value": "Deferred + Forward"
+        },
+        {
+          "label": "มอดอ้างอิง",
+          "value": "Celestial Aurora Shaders"
+        }
+      ],
+      "tags": [
+        "Shaders",
+        "Graphics",
+        "Vulkan",
+        "Rendering"
+      ],
+      "relatedSlugs": [
+        "astralia-mod-loader",
+        "manifest-schema-v2"
+      ],
+      "author": "Kanya Lumina",
+      "status": "published",
+      "featured": false,
+      "views": 4320,
+      "createdAt": "2026-10-08T08:00:00Z",
+      "updatedAt": "2026-12-08T12:00:00Z"
+    },
+    {
+      "id": "wiki-starlight-crystals",
+      "slug": "starlight-crystal-compendium",
+      "title": "สารานุกรมคริสตัลแห่งแสงดาว (Starlight Crystals)",
+      "subtitle": "ข้อมูลแหล่งกำเนิด คุณสมบัติ และตารางการประยุกต์ใช้งานในโลก Astralia",
+      "categoryId": "cat-compendium",
+      "summary": "รวบรวมข้อมูลคริสตัลธาตุแสงดาวทั้ง 4 ชนิด ระดับความหายาก พิกัดที่พบ และการใช้งานร่วมกับระบบคราฟต์ขั้นสูง",
+      "content": "## กำเนิดของคริสตัลแห่งแสงดาว\n\n**คริสตัลแห่งแสงดาว (Starlight Crystals)** คือแร่ผลึกเรืองแสงสีฟ้าครามที่ก่อตัวขึ้นตามยอดเขาสูงและแนวธารน้ำแข็งในช่วงปรากฏการณ์ออโรร่าเข้มข้น\n\n## ตารางจำแนกชนิดคริสตัล\n\n| ชื่อชนิด | เฉดสี | ระดับความหายาก | พื้นที่ที่พบมาก | การใช้งานหลัก |\n| --- | --- | --- | --- | --- |\n| **Azure Shard** | ฟ้าอ่อน | ทั่วไป | ที่ราบสูงลูมินา | ผลิตแหล่งพลังงานพื้นฐาน |\n| **Cobalt Prism** | น้ำเงินเข้ม | หายาก | หุบเขาธารน้ำแข็ง | อัพเกรดเลนส์นำทางและเสาสื่อสาร |\n| **Celestial Core** | ขาวประกายฟ้า | หายากมาก | ยอดหอดูดาวเหนือ | แกนกลางเครื่องปฏิกรณ์แสงดาว |\n| **Void Sapphire** | ครามลึก | ตำนาน | โถงใต้ทะเลลึก | ปลดล็อกเทคโนโลยีมิติเชื่อมต่อ |\n\n## หมายเหตุจากนักสำรวจ\n\n> ในช่วงคืนที่แสงออโรร่าปรากฏเต็มท้องฟ้า อัตราการพบผลึกระดับ **Cobalt Prism** จะเพิ่มขึ้น 1.5 เท่า",
+      "infobox": [
+        {
+          "label": "หมวดหมู่",
+          "value": "แร่ธาตุ & พลังงาน"
+        },
+        {
+          "label": "จำนวนสายพันธุ์",
+          "value": "4 ระดับหลัก"
+        },
+        {
+          "label": "คุณสมบัติเด่น",
+          "value": "นำพลังงานแสงสูง"
+        },
+        {
+          "label": "ความเข้ากันได้",
+          "value": "Astralia World v3.x"
+        }
+      ],
+      "tags": [
+        "Lore",
+        "Compendium",
+        "Items",
+        "Crystals"
+      ],
+      "relatedSlugs": [
+        "astralia-mod-loader"
+      ],
+      "author": "Arthit Archivist",
+      "status": "published",
+      "featured": true,
+      "views": 5710,
+      "createdAt": "2026-10-20T08:00:00Z",
+      "updatedAt": "2026-12-02T16:00:00Z"
+    },
+    {
+      "id": "wiki-sha256-integrity",
+      "slug": "sha256-integrity",
+      "title": "การตรวจสอบความถูกต้องของไฟล์ด้วย SHA-256",
+      "subtitle": "วิธีเช็กไฟล์มอดและโปรแกรมที่ดาวน์โหลดให้ปลอดภัย 100%",
+      "categoryId": "cat-security",
+      "summary": "คู่มืออธิบายหลักการ Checksum ด้วย SHA-256 และคำสั่งตรวจสอบบน Windows, macOS และ Linux",
+      "content": "## ทำไมต้องตรวจสอบ SHA-256?\n\nทุกไฟล์ที่อัพโหลดผ่านหน้าผู้ดูแลระบบของ **Astralia Connect** จะถูกคำนวณลายนิ้วมือดิจิทัล **SHA-256** อัตโนมัติ เพื่อให้ผู้เยี่ยมชมมั่นใจได้ว่าไฟล์ที่ดาวน์โหลดตรงกับต้นฉบับทุกไบต์\n\n## วิธีตรวจสอบบนเครื่องของคุณ\n\n### Windows (PowerShell)\n```powershell\nGet-FileHash .astralia-prism-ui-v2.4.0.zip -Algorithm SHA256\n```\n\n### macOS / Linux\n```bash\nshasum -a 256 astralia-prism-ui-v2.4.0.zip\n```\n\nนำรหัส 64 ตัวอักษรที่ได้มาเทียบกับค่า SHA-256 ในหน้าดาวน์โหลดของเว็บไซต์ หากตรงกันทุกตัวอักษรแสดงว่าไฟล์สมบูรณ์และปลอดภัย",
+      "infobox": [
+        {
+          "label": "อัลกอริทึม",
+          "value": "SHA-256 (256-bit)"
+        },
+        {
+          "label": "ความยาวรหัส",
+          "value": "64 Hex Characters"
+        },
+        {
+          "label": "ระดับความปลอดภัย",
+          "value": "มาตรฐานอุตสาหกรรม"
+        }
+      ],
+      "tags": [
+        "Security",
+        "SHA-256",
+        "Verification",
+        "Guide"
+      ],
+      "relatedSlugs": [
+        "github-pages-cms",
+        "astralia-mod-loader"
+      ],
+      "author": "Astralia Security Team",
+      "status": "published",
+      "featured": false,
+      "views": 3890,
+      "createdAt": "2026-11-01T08:00:00Z",
+      "updatedAt": "2026-12-09T08:00:00Z"
+    },
+    {
+      "id": "wiki-github-cms",
+      "slug": "github-pages-cms",
+      "title": "คู่มือระบบจัดการเนื้อหาบน GitHub Pages",
+      "subtitle": "วิธีใช้แผงผู้ดูแลระบบ Astralia Connect เผยแพร่ข้อมูลตรงสู่ GitHub",
+      "categoryId": "cat-security",
+      "summary": "อธิบายสถาปัตยกรรม Static CMS ของ Astralia Connect ที่ช่วยให้ผู้ดูแลระบบแก้ไขมอด อัพเดท โฆษณา สารานุกรม และบทความได้จากหน้าเว็บโดยไม่ต้องมีเซิร์ฟเวอร์ฐานข้อมูล",
+      "content": "## แนวคิด GitHub-Backed CMS\n\n**Astralia Connect** ทำงานเป็นเว็บแอปพลิเคชันแบบ Static ที่โฮสต์ฟรีบน **GitHub Pages** โดยเก็บเนื้อหาทั้งหมดเป็นไฟล์ JSON ที่มีโครงสร้างชัดเจนใน `public/data/`\n\n## ขั้นตอนการใช้งานสำหรับผู้ดูแลระบบ\n\n1. สร้าง **Fine-grained Personal Access Token (PAT)** บน GitHub โดยให้สิทธิ์ `Contents: Read and write` เฉพาะ Repository ของเว็บไซต์นี้\n2. เปิดหน้า **ผู้ดูแลระบบ (Admin)** แล้วเข้าสู่เมนู **ซิงค์ & เผยแพร่ GitHub**\n3. กรอกชื่อ `Owner`, `Repository`, `Branch` และวาง Token แล้วกดทดสอบการเชื่อมต่อ\n4. เพิ่มหรือแก้ไขมอด อัพเดท โฆษณา สารานุกรม หรือบทความได้ตามต้องการ จากนั้นคลิก **เผยแพร่ขึ้น GitHub** เพียงปุ่มเดียว\n\n> ระบบจะรวมไฟล์ข้อมูลและรูปภาพที่อัพโหลดใหม่ทั้งหมดเป็น **1 Commit** อย่างเป็นระเบียบ และ GitHub Actions จะทำการ Build & Deploy หน้าเว็บใหม่ให้อัตโนมัติภายใน ~1 นาที",
+      "infobox": [
+        {
+          "label": "โฮสติ้ง",
+          "value": "GitHub Pages"
+        },
+        {
+          "label": "API ที่ใช้",
+          "value": "GitHub Git Data API"
+        },
+        {
+          "label": "ค่าใช้จ่ายโฮสต์",
+          "value": "ฟรี (Static Hosting)"
+        },
+        {
+          "label": "ไฟล์ข้อมูลหลัก",
+          "value": "public/data/database.json"
+        }
+      ],
+      "tags": [
+        "GitHub Pages",
+        "CMS",
+        "Admin",
+        "Deploy"
+      ],
+      "relatedSlugs": [
+        "sha256-integrity"
+      ],
+      "author": "Astralia Core Team",
+      "status": "published",
+      "featured": true,
+      "views": 5210,
+      "createdAt": "2026-11-15T08:00:00Z",
+      "updatedAt": "2026-12-13T08:00:00Z"
+    }
+  ]
+}

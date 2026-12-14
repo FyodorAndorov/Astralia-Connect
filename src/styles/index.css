@@ -1,0 +1,302 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Thai", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-astral-50: #F0F9FF;
+  --color-astral-100: #E0F2FE;
+  --color-astral-200: #BAE6FD;
+  --color-astral-300: #7DD3FC;
+  --color-astral-400: #38BDF8;
+  --color-astral-500: #0EA5E9;
+  --color-astral-600: #0284C7;
+  --color-astral-700: #0369A1;
+  --color-astral-800: #075985;
+  --color-astral-900: #0C4A6E;
+  --color-astral-950: #060E1F;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    transition: background-color 220ms ease, color 220ms ease;
+    overflow-x: hidden;
+  }
+
+  /* Custom refined blue scrollbars */
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(14, 165, 233, 0.28);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(29, 78, 216, 0.5);
+    background-clip: content-box;
+  }
+  .dark ::-webkit-scrollbar-thumb {
+    background: rgba(56, 189, 248, 0.25);
+    background-clip: content-box;
+  }
+  .dark ::-webkit-scrollbar-thumb:hover {
+    background: rgba(56, 189, 248, 0.48);
+    background-clip: content-box;
+  }
+}
+
+/* Celestial subtle grid & dot backgrounds */
+.bg-astral-grid {
+  background-image:
+    linear-gradient(to right, rgba(14, 165, 233, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(14, 165, 233, 0.07) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.dark .bg-astral-grid {
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.07) 1px, transparent 1px);
+}
+
+.bg-astral-radial {
+  background-image:
+    radial-gradient(ellipse 75% 55% at 15% -5%, rgba(56, 189, 248, 0.22), transparent 65%),
+    radial-gradient(ellipse 65% 50% at 88% 8%, rgba(37, 99, 235, 0.14), transparent 60%);
+}
+
+.dark .bg-astral-radial {
+  background-image:
+    radial-gradient(ellipse 75% 55% at 15% -5%, rgba(14, 165, 233, 0.22), transparent 65%),
+    radial-gradient(ellipse 65% 50% at 88% 8%, rgba(29, 78, 216, 0.24), transparent 60%);
+}
+
+/* Glass card helper */
+.astral-glass {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.dark .astral-glass {
+  background: rgba(11, 23, 45, 0.82);
+}
+
+/* Prose / Markdown Styling tuned for Thai & Sky-Blue Theme */
+.astral-prose {
+  line-height: 1.85;
+  font-size: 1rem;
+  color: #243B53;
+}
+
+.dark .astral-prose {
+  color: #CBD5E1;
+}
+
+.astral-prose h1 {
+  font-size: 1.875rem;
+  font-weight: 800;
+  color: #0B1B34;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.dark .astral-prose h1 {
+  color: #F8FAFC;
+}
+
+.astral-prose h2 {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #0B1B34;
+  margin-top: 2.1rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid rgba(14, 165, 233, 0.2);
+  scroll-margin-top: 5.5rem;
+}
+
+.dark .astral-prose h2 {
+  color: #F1F5F9;
+  border-bottom-color: rgba(56, 189, 248, 0.18);
+}
+
+.astral-prose h3 {
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: #0F294D;
+  margin-top: 1.55rem;
+  margin-bottom: 0.6rem;
+  scroll-margin-top: 5.5rem;
+}
+
+.dark .astral-prose h3 {
+  color: #E0F2FE;
+}
+
+.astral-prose p {
+  margin-bottom: 1.05rem;
+}
+
+.astral-prose ul,
+.astral-prose ol {
+  margin: 0.9rem 0 1.2rem 1.4rem;
+}
+
+.astral-prose ul {
+  list-style-type: disc;
+}
+
+.astral-prose ol {
+  list-style-type: decimal;
+}
+
+.astral-prose li {
+  margin-bottom: 0.42rem;
+}
+
+.astral-prose li::marker {
+  color: #0EA5E9;
+}
+
+.astral-prose a {
+  color: #0284C7;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 500;
+}
+
+.dark .astral-prose a {
+  color: #38BDF8;
+}
+
+.astral-prose strong {
+  font-weight: 700;
+  color: #0B1B34;
+}
+
+.dark .astral-prose strong {
+  color: #F8FAFC;
+}
+
+.astral-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+  background: #E0F2FE;
+  color: #0369A1;
+  padding: 0.15rem 0.42rem;
+  border-radius: 0.4rem;
+  border: 1px solid #BAE6FD;
+}
+
+.dark .astral-prose code {
+  background: rgba(14, 165, 233, 0.16);
+  color: #7DD3FC;
+  border-color: rgba(56, 189, 248, 0.25);
+}
+
+.astral-prose pre {
+  margin: 1.25rem 0;
+  padding: 1.1rem 1.25rem;
+  border-radius: 0.9rem;
+  background: #0B192F;
+  color: #E2E8F0;
+  overflow-x: auto;
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  box-shadow: 0 10px 30px -12px rgba(11, 27, 52, 0.35);
+}
+
+.astral-prose pre code {
+  background: transparent;
+  color: inherit;
+  border: none;
+  padding: 0;
+  font-size: 0.85rem;
+  line-height: 1.65;
+}
+
+.astral-prose blockquote {
+  margin: 1.25rem 0;
+  padding: 0.95rem 1.2rem;
+  border-left: 4px solid #0EA5E9;
+  background: linear-gradient(135deg, rgba(224, 242, 254, 0.65), rgba(240, 249, 255, 0.8));
+  border-radius: 0 0.8rem 0.8rem 0;
+  color: #0F294D;
+}
+
+.dark .astral-prose blockquote {
+  background: rgba(14, 165, 233, 0.1);
+  color: #E0F2FE;
+  border-left-color: #38BDF8;
+}
+
+.astral-prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.astral-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1px solid #CBD5E1;
+  font-size: 0.92rem;
+}
+
+.dark .astral-prose table {
+  border-color: #1E3A66;
+}
+
+.astral-prose th {
+  background: #EFF7FF;
+  color: #0B1B34;
+  font-weight: 700;
+  text-align: left;
+  padding: 0.7rem 0.95rem;
+  border-bottom: 1px solid #BAE6FD;
+}
+
+.dark .astral-prose th {
+  background: #102240;
+  color: #E0F2FE;
+  border-bottom-color: #1E3A66;
+}
+
+.astral-prose td {
+  padding: 0.65rem 0.95rem;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.dark .astral-prose td {
+  border-bottom-color: #172B4D;
+}
+
+.astral-prose img {
+  border-radius: 0.95rem;
+  margin: 1.25rem 0;
+  max-width: 100%;
+  border: 1px solid rgba(14, 165, 233, 0.2);
+}
+
+.astral-prose hr {
+  border: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(14, 165, 233, 0.4), transparent);
+  margin: 1.8rem 0;
+}

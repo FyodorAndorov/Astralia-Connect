@@ -1,0 +1,490 @@
+import React, { useState } from 'react';
+import {
+  Activity,
+  Compass,
+  Edit3,
+  HelpCircle,
+  Megaphone,
+  Plus,
+  Trash2,
+  X,
+} from 'lucide-react';
+import { useApp } from '../../context/AppContext';
+import type {
+  CommunityResource,
+  CustomAnnouncement,
+  FaqItem,
+  ServiceStatusItem,
+} from '../../types/content';
+import { generateId } from '../../utils/format';
+
+export const AdminHubPage: React.FC = () => {
+  const {
+    db,
+    upsertAnnouncement,
+    deleteAnnouncement,
+    upsertResource,
+    deleteResource,
+    upsertFaq,
+    deleteFaq,
+    upsertStatus,
+    deleteStatus,
+  } = useApp();
+
+  const [tab, setTab] = useState<'announcements' | 'resources' | 'faqs' | 'statuses'>('announcements');
+  const [editAnn, setEditAnn] = useState<CustomAnnouncement | null>(null);
+  const [editRes, setEditRes] = useState<CommunityResource | null>(null);
+  const [editFaq, setEditFaq] = useState<FaqItem | null>(null);
+  const [editStatus, setEditStatus] = useState<ServiceStatusItem | null>(null);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-slate-900 dark:text-white">
+          <Compass className="h-6 w-6 text-sky-500" />
+          จัดการเนื้อหาอื่นๆ, ประกาศ, FAQ &amp; สถานะระบบ
+        </h1>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          ควบคุมทุกส่วนในหน้า &ldquo;อื่นๆ &amp; ชุมชน&rdquo; ให้ทันสมัยอยู่เสมอ
+        </p>
+      </div>
+
+      {/* Section Tabs */}
+      <div className="flex flex-wrap gap-2">
+        {[
+          { id: 'announcements', label: `ประกาศ (${db.announcements.length})`, icon: Megaphone },
+          { id: 'resources', label: `ทรัพยากร/เครื่องมือ (${db.resources.length})`, icon: Compass },
+          { id: 'faqs', label: `คำถาม FAQ (${db.faqs.length})`, icon: HelpCircle },
+          { id: 'statuses', label: `สถานะระบบ (${db.statuses.length})`, icon: Activity },
+        ].map((t) => {
+          const Icon = t.icon;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTab(t.id as typeof tab)}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                tab === t.id
+                  ? 'bg-blue-700 text-white shadow-xs dark:bg-sky-500 dark:text-slate-950'
+                  : 'border border-sky-200 bg-white text-slate-600 hover:bg-sky-50 dark:border-sky-800 dark:bg-[#0D1E3B] dark:text-slate-300'
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ANNOUNCEMENTS TAB */}
+      {tab === 'announcements' && (
+        <div className="space-y-3">
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() =>
+                setEditAnn({
+                  id: generateId('ann'),
+                  title: '',
+                  body: '',
+                  type: 'info',
+                  date: new Date().toISOString().slice(0, 10),
+                  pinned: false,
+                  active: true,
+                })
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-white"
+            >
+              <Plus className="h-4 w-4" /> เพิ่มประกาศใหม่
+            </button>
+          </div>
+          {db.announcements.map((a) => (
+            <div
+              key={a.id}
+              className="flex items-start justify-between gap-4 rounded-2xl border border-sky-100 bg-white p-4 dark:border-sky-900/70 dark:bg-[#0D1E3B]"
+            >
+              <div>
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="rounded bg-sky-100 px-2 py-0.5 font-bold uppercase text-blue-700 dark:bg-sky-900/70 dark:text-sky-300">
+                    {a.type}
+                  </span>
+                  {a.pinned && <span className="rounded bg-blue-700 px-2 py-0.5 text-[10px] font-bold text-white">ปักหมุด</span>}
+                  <span className="text-slate-400">{a.date}</span>
+                </div>
+                <div className="mt-1.5 text-sm font-extrabold">{a.title}</div>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{a.body}</p>
+              </div>
+              <div className="flex gap-1">
+                <button type="button" onClick={() => setEditAnn({ ...a })} className="p-2 text-blue-600 dark:text-sky-300">
+                  <Edit3 className="h-4 w-4" />
+                </button>
+                <button type="button" onClick={() => deleteAnnouncement(a.id)} className="p-2 text-rose-500">
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* RESOURCES TAB */}
+      {tab === 'resources' && (
+        <div className="space-y-3">
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() =>
+                setEditRes({
+                  id: generateId('res'),
+                  title: '',
+                  description: '',
+                  url: '',
+                  category: 'tool',
+                  badge: 'แนะนำ',
+                  icon: 'compass',
+                  featured: false,
+                  active: true,
+                })
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-white"
+            >
+              <Plus className="h-4 w-4" /> เพิ่มลิงก์/ทรัพยากร
+            </button>
+          </div>
+          {db.resources.map((r) => (
+            <div
+              key={r.id}
+              className="flex items-center justify-between gap-4 rounded-2xl border border-sky-100 bg-white p-4 dark:border-sky-900/70 dark:bg-[#0D1E3B]"
+            >
+              <div>
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="rounded bg-sky-100 px-2 py-0.5 font-bold text-blue-700 dark:bg-sky-900/70 dark:text-sky-300">
+                    {r.badge}
+                  </span>
+                  <span className="font-mono text-slate-400">{r.url}</span>
+                </div>
+                <div className="mt-1 text-sm font-extrabold">{r.title}</div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{r.description}</p>
+              </div>
+              <div className="flex gap-1">
+                <button type="button" onClick={() => setEditRes({ ...r })} className="p-2 text-blue-600 dark:text-sky-300">
+                  <Edit3 className="h-4 w-4" />
+                </button>
+                <button type="button" onClick={() => deleteResource(r.id)} className="p-2 text-rose-500">
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* FAQS TAB */}
+      {tab === 'faqs' && (
+        <div className="space-y-3">
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() =>
+                setEditFaq({
+                  id: generateId('faq'),
+                  question: '',
+                  answer: '',
+                  category: 'ทั่วไป',
+                  order: db.faqs.length + 1,
+                  active: true,
+                })
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-white"
+            >
+              <Plus className="h-4 w-4" /> เพิ่มคำถาม FAQ
+            </button>
+          </div>
+          {db.faqs.map((f) => (
+            <div
+              key={f.id}
+              className="flex items-start justify-between gap-4 rounded-2xl border border-sky-100 bg-white p-4 dark:border-sky-900/70 dark:bg-[#0D1E3B]"
+            >
+              <div>
+                <span className="text-[11px] font-bold text-sky-600 dark:text-sky-400">{f.category}</span>
+                <div className="text-sm font-extrabold">{f.question}</div>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{f.answer}</p>
+              </div>
+              <div className="flex gap-1">
+                <button type="button" onClick={() => setEditFaq({ ...f })} className="p-2 text-blue-600 dark:text-sky-300">
+                  <Edit3 className="h-4 w-4" />
+                </button>
+                <button type="button" onClick={() => deleteFaq(f.id)} className="p-2 text-rose-500">
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* STATUSES TAB */}
+      {tab === 'statuses' && (
+        <div className="space-y-3">
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() =>
+                setEditStatus({
+                  id: generateId('st'),
+                  name: '',
+                  description: '',
+                  status: 'operational',
+                  uptime: '99.99%',
+                  updatedAt: new Date().toISOString().slice(0, 10),
+                })
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-white"
+            >
+              <Plus className="h-4 w-4" /> เพิ่มบริการมอนิเตอร์
+            </button>
+          </div>
+          {db.statuses.map((s) => (
+            <div
+              key={s.id}
+              className="flex items-center justify-between gap-4 rounded-2xl border border-sky-100 bg-white p-4 dark:border-sky-900/70 dark:bg-[#0D1E3B]"
+            >
+              <div>
+                <div className="text-sm font-extrabold">{s.name}</div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{s.description}</p>
+              </div>
+              <div className="flex items-center gap-3">
+                <select
+                  value={s.status}
+                  onChange={(e) =>
+                    upsertStatus({ ...s, status: e.target.value as ServiceStatusItem['status'] })
+                  }
+                  className="rounded-lg border border-sky-200 px-2.5 py-1.5 text-xs font-bold dark:border-sky-800 dark:bg-[#08152C]"
+                >
+                  <option value="operational">ปกติ (Operational)</option>
+                  <option value="degraded">ทำงานช้า (Degraded)</option>
+                  <option value="maintenance">ปิดปรับปรุง (Maintenance)</option>
+                </select>
+                <button type="button" onClick={() => setEditStatus({ ...s })} className="p-2 text-blue-600 dark:text-sky-300">
+                  <Edit3 className="h-4 w-4" />
+                </button>
+                <button type="button" onClick={() => deleteStatus(s.id)} className="p-2 text-rose-500">
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* SIMPLE MODALS */}
+      {editAnn && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              upsertAnnouncement(editAnn);
+              setEditAnn(null);
+            }}
+            className="w-full max-w-lg space-y-4 rounded-3xl border border-sky-200 bg-white p-6 dark:border-sky-800 dark:bg-[#0D1E3B]"
+          >
+            <div className="flex justify-between">
+              <h2 className="font-extrabold">จัดการประกาศชุมชน</h2>
+              <button type="button" onClick={() => setEditAnn(null)}><X className="h-5 w-5" /></button>
+            </div>
+            <input
+              required
+              value={editAnn.title}
+              onChange={(e) => setEditAnn({ ...editAnn, title: e.target.value })}
+              placeholder="หัวข้อประกาศ"
+              className="w-full rounded-xl border border-sky-200 px-3 py-2 text-sm dark:border-sky-800 dark:bg-[#08152C]"
+            />
+            <textarea
+              rows={3}
+              value={editAnn.body}
+              onChange={(e) => setEditAnn({ ...editAnn, body: e.target.value })}
+              placeholder="รายละเอียดประกาศ"
+              className="w-full rounded-xl border border-sky-200 px-3 py-2 text-xs dark:border-sky-800 dark:bg-[#08152C]"
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <select
+                value={editAnn.type}
+                onChange={(e) => setEditAnn({ ...editAnn, type: e.target.value as CustomAnnouncement['type'] })}
+                className="rounded-xl border border-sky-200 px-3 py-2 text-xs dark:border-sky-800 dark:bg-[#08152C]"
+              >
+                <option value="info">ข่าวสาร (Info)</option>
+                <option value="release">รุ่นใหม่ (Release)</option>
+                <option value="event">กิจกรรม (Event)</option>
+                <option value="warning">แจ้งเตือน (Warning)</option>
+              </select>
+              <input
+                type="date"
+                value={editAnn.date}
+                onChange={(e) => setEditAnn({ ...editAnn, date: e.target.value })}
+                className="rounded-xl border border-sky-200 px-3 py-2 text-xs dark:border-sky-800 dark:bg-[#08152C]"
+              />
+            </div>
+            <label className="inline-flex items-center gap-2 text-xs font-bold">
+              <input
+                type="checkbox"
+                checked={editAnn.pinned}
+                onChange={(e) => setEditAnn({ ...editAnn, pinned: e.target.checked })}
+              />
+              ปักหมุดไว้บนสุด
+            </label>
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setEditAnn(null)} className="rounded-xl border px-4 py-2 text-xs font-bold">ยกเลิก</button>
+              <button type="submit" className="rounded-xl bg-blue-700 px-5 py-2 text-xs font-bold text-white">บันทึก</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {editRes && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              upsertResource(editRes);
+              setEditRes(null);
+            }}
+            className="w-full max-w-lg space-y-4 rounded-3xl border border-sky-200 bg-white p-6 dark:border-sky-800 dark:bg-[#0D1E3B]"
+          >
+            <div className="flex justify-between">
+              <h2 className="font-extrabold">จัดการทรัพยากร / เครื่องมือ</h2>
+              <button type="button" onClick={() => setEditRes(null)}><X className="h-5 w-5" /></button>
+            </div>
+            <input
+              required
+              value={editRes.title}
+              onChange={(e) => setEditRes({ ...editRes, title: e.target.value })}
+              placeholder="ชื่อเครื่องมือ / ลิงก์"
+              className="w-full rounded-xl border border-sky-200 px-3 py-2 text-sm dark:border-sky-800 dark:bg-[#08152C]"
+            />
+            <textarea
+              rows={2}
+              value={editRes.description}
+              onChange={(e) => setEditRes({ ...editRes, description: e.target.value })}
+              placeholder="คำอธิบาย"
+              className="w-full rounded-xl border border-sky-200 px-3 py-2 text-xs dark:border-sky-800 dark:bg-[#08152C]"
+            />
+            <input
+              required
+              value={editRes.url}
+              onChange={(e) => setEditRes({ ...editRes, url: e.target.value })}
+              placeholder="URL (https://... หรือ #/route)"
+              className="w-full rounded-xl border border-sky-200 px-3 py-2 text-xs dark:border-sky-800 dark:bg-[#08152C]"
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <select
+                value={editRes.category}
+                onChange={(e) => setEditRes({ ...editRes, category: e.target.value as CommunityResource['category'] })}
+                className="rounded-xl border border-sky-200 px-3 py-2 text-xs dark:border-sky-800 dark:bg-[#08152C]"
+              >
+                <option value="tool">เครื่องมือ</option>
+                <option value="guide">คู่มือ</option>
+                <option value="community">ชุมชน</option>
+                <option value="partner">พันธมิตร</option>
+                <option value="download">ดาวน์โหลด</option>
+              </select>
+              <input
+                value={editRes.badge}
+                onChange={(e) => setEditRes({ ...editRes, badge: e.target.value })}
+                placeholder="ป้าย Badge"
+                className="rounded-xl border border-sky-200 px-3 py-2 text-xs dark:border-sky-800 dark:bg-[#08152C]"
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setEditRes(null)} className="rounded-xl border px-4 py-2 text-xs font-bold">ยกเลิก</button>
+              <button type="submit" className="rounded-xl bg-blue-700 px-5 py-2 text-xs font-bold text-white">บันทึก</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {editFaq && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              upsertFaq(editFaq);
+              setEditFaq(null);
+            }}
+            className="w-full max-w-lg space-y-4 rounded-3xl border border-sky-200 bg-white p-6 dark:border-sky-800 dark:bg-[#0D1E3B]"
+          >
+            <div className="flex justify-between">
+              <h2 className="font-extrabold">จัดการคำถามที่พบบ่อย (FAQ)</h2>
+              <button type="button" onClick={() => setEditFaq(null)}><X className="h-5 w-5" /></button>
+            </div>
+            <input
+              value={editFaq.category}
+              onChange={(e) => setEditFaq({ ...editFaq, category: e.target.value })}
+              placeholder="หมวดหมู่"
+              className="w-full rounded-xl border border-sky-200 px-3 py-2 text-xs dark:border-sky-800 dark:bg-[#08152C]"
+            />
+            <input
+              required
+              value={editFaq.question}
+              onChange={(e) => setEditFaq({ ...editFaq, question: e.target.value })}
+              placeholder="คำถาม"
+              className="w-full rounded-xl border border-sky-200 px-3 py-2 text-sm dark:border-sky-800 dark:bg-[#08152C]"
+            />
+            <textarea
+              required
+              rows={4}
+              value={editFaq.answer}
+              onChange={(e) => setEditFaq({ ...editFaq, answer: e.target.value })}
+              placeholder="คำตอบ"
+              className="w-full rounded-xl border border-sky-200 px-3 py-2 text-xs dark:border-sky-800 dark:bg-[#08152C]"
+            />
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setEditFaq(null)} className="rounded-xl border px-4 py-2 text-xs font-bold">ยกเลิก</button>
+              <button type="submit" className="rounded-xl bg-blue-700 px-5 py-2 text-xs font-bold text-white">บันทึก</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {editStatus && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              upsertStatus(editStatus);
+              setEditStatus(null);
+            }}
+            className="w-full max-w-lg space-y-4 rounded-3xl border border-sky-200 bg-white p-6 dark:border-sky-800 dark:bg-[#0D1E3B]"
+          >
+            <div className="flex justify-between">
+              <h2 className="font-extrabold">จัดการสถานะระบบ</h2>
+              <button type="button" onClick={() => setEditStatus(null)}><X className="h-5 w-5" /></button>
+            </div>
+            <input
+              required
+              value={editStatus.name}
+              onChange={(e) => setEditStatus({ ...editStatus, name: e.target.value })}
+              placeholder="ชื่อระบบ เช่น Mod CDN Mirror"
+              className="w-full rounded-xl border border-sky-200 px-3 py-2 text-sm dark:border-sky-800 dark:bg-[#08152C]"
+            />
+            <input
+              value={editStatus.description}
+              onChange={(e) => setEditStatus({ ...editStatus, description: e.target.value })}
+              placeholder="คำอธิบาย"
+              className="w-full rounded-xl border border-sky-200 px-3 py-2 text-xs dark:border-sky-800 dark:bg-[#08152C]"
+            />
+            <input
+              value={editStatus.uptime}
+              onChange={(e) => setEditStatus({ ...editStatus, uptime: e.target.value })}
+              placeholder="Uptime เช่น 99.98%"
+              className="w-full rounded-xl border border-sky-200 px-3 py-2 font-mono text-xs dark:border-sky-800 dark:bg-[#08152C]"
+            />
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setEditStatus(null)} className="rounded-xl border px-4 py-2 text-xs font-bold">ยกเลิก</button>
+              <button type="submit" className="rounded-xl bg-blue-700 px-5 py-2 text-xs font-bold text-white">บันทึก</button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+};

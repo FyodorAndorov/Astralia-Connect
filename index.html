@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="th" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Astralia Connect — ศูนย์รวมมอด อัพเดทโปรแกรม สารานุกรม บทความ และชุมชนออนไลน์ โฮสต์บน GitHub" />
+    <meta name="theme-color" content="#0EA5E9" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Astralia Connect — คลังมอด อัพเดทโปรแกรม สารานุกรม และบทความ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // Prevent flash of unstyled theme on page load
+      (function () {
+        try {
+          var saved = localStorage.getItem('astralia_theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+          if (theme === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F8FBFF] text-[#0B1B34] dark:bg-[#060E1F] dark:text-[#F8FAFC] antialiased selection:bg-sky-500/25 selection:text-sky-900 dark:selection:text-sky-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

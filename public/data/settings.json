@@ -1,0 +1,21 @@
+{
+  "siteName": "Astralia Connect",
+  "tagline": "ศูนย์รวมมอด อัพเดทโปรแกรม สารานุกรม และคลังความรู้ชุมชน",
+  "heroBadge": "GitHub-Powered Community & CMS Platform",
+  "heroTitle": "เชื่อมต่อทุกจินตนาการในจักรวาล Astralia Connect",
+  "heroSubtitle": "ดาวน์โหลดมอดคุณภาพสูง ติดตามอัพเดทโปรแกรมล่าสุด ค้นคว้าข้อมูลจากสารานุกรมเชิงลึก และอ่านบทความจากนักพัฒนา — โฮสต์อย่างโปร่งใสบน GitHub พร้อมระบบจัดการสำหรับผู้ดูแลในเว็บเดียว",
+  "footerDescription": "แพลตฟอร์มคอมมูนิตี้และคลังข้อมูลแบบเปิดสำหรับแจกจ่ายมอด อัพเดทซอฟต์แวร์ โฆษณาประชาสัมพันธ์ สารานุกรม และบทความเทคนิค ออกแบบเพื่อทั้งผู้เยี่ยมชมและผู้ดูแลระบบ",
+  "githubOwner": "FyodorAndorov",
+  "githubRepo": "Astralia-Connect",
+  "githubBranch": "main",
+  "githubDataPath": "public/data",
+  "githubUploadPath": "public/uploads",
+  "discordUrl": "https://discord.gg/astralia-connect",
+  "githubOrgUrl": "https://github.com/FyodorAndorov/Astralia-Connect",
+  "contactEmail": "fyodorandorov1@gmail.com",
+  "adminPasscodeHash": "418909f891a91e568ba1d63e0ecada5cb7dcba70901ba9528543871934ab5979",
+  "isDefaultPasscode": true,
+  "enableAds": true,
+  "enableCommunitySubmissions": true,
+  "defaultLanguage": "th"
+}
