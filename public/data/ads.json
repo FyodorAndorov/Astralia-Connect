@@ -1,5 +1,23 @@
 [
   {
+    "id": "ad-mxnjeenf-q3lzb",
+    "title": "Open Astralia Website",
+    "subtitle": "ยินดีต้อรับการเปิดใหม่ของ Astralia Connect เว็บไซต์ทางการของ Astralia Community ",
+    "badgeText": "ปุกาศๆๆๆ",
+    "ctaText": "เข้าดิสคอร์ดเรา",
+    "targetUrl": "https://discord.gg/U6XBxdPz3r",
+    "slot": "home-mid-leaderboard",
+    "style": "sky-gradient",
+    "imageUrl": "",
+    "active": true,
+    "priority": 1,
+    "clicks": 0,
+    "impressions": 0,
+    "createdAt": "2026-12-14T17:18:54.123Z",
+    "updatedAt": "2026-12-14T17:21:11.396Z",
+    "endDate": "2026-12-17"
+  },
+  {
     "id": "ad-mxncc60f-2t64w",
     "title": "อะไรดี บาชาร์ก็ว่าดี",
     "subtitle": "คือว่า มันแค่มีมนะ แค่ลงไว้ก่อน",
