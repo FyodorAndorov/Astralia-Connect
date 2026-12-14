@@ -1,17 +1,18 @@
 [
   {
     "id": "mod-mxnbbula-chxte",
-    "slug": "astrathaieeu4",
-    "title": "AstraThai EU4",
-    "tagline": "มอดแปลไทย Europa Universalis IV ครบ 100% พร้อมฟอนต์ IBM Plex Sans Thai (เลือกได้ทั้ง 1080p และ 2K)",
-    "description": "## รายละเอียดมอด AstraThai EU4\n\nมอดแปลภาษาไทยสำหรับ **Europa Universalis IV** ครบถ้วนทุกหน้าต่าง UI อีเวนต์ ภารกิจ นโยบาย และคำอธิบาย พร้อมฟอนต์ **IBM Plex Sans Thai** ที่คมชัดและรองรับทั้งจอ **1080p** และ **2K (2560×1440)**\n\n### จุดเด่นหลัก\n- **แปลไทยครบ 100%** ครอบคลุมไฟล์ภาษาหลักครบทั้ง 143 ไฟล์ โดยคงชื่อประเทศ/จังหวัดบนแผนที่ 3 มิติเป็นภาษาอังกฤษสะอาด อ่านง่ายไม่เพี้ยน\n- **ฟอนต์ IBM Plex Sans Thai ครบ 25 ชุด** ปรับระยะบรรทัดและสระ-วรรณยุกต์ตรงตำแหน่ง แก้ปัญหาฟอนต์จมและตัวอักษรล้นกรอบ UI\n- **รองรับ 2 ชุดฟอนต์ในแพ็กเกจเดียว**\n  - **Standard (1080p / Full HD)** — ขนาดดั้งเดิมพอดีกรอบ UI\n  - **2K (2560×1440 / QHD +30%)** — ขยายฟอนต์ใหญ่คมชัดเป็นพิเศษสำหรับจอความละเอียดสูง\n- **ใช้งานได้ 2 รูปแบบ**\n  - **ผ่าน Astra Mod Loader**: ติดตั้ง เปิด/ปิดมอด (dlc_load.json) สลับฟอนต์ **1080p ↔ 2K** และถอนการติดตั้งได้โดยตรงในตัวโปรแกรม ไม่ต้องเปิดหน้าต่างตัวติดตั้งแยก\n  - **ดาวน์โหลดจากหน้าเว็บนี้**: ได้ไฟล์ตัวติดตั้ง .exe ไฟล์เดียวพร้อมใช้งานเหมือนเดิม",
+    "slug": "astrathai-eu4-standard",
+    "title": "AstraThai EU4 — ฟอนต์ปกติ (1080p)",
+    "tagline": "มอดแปลไทย Europa Universalis IV ครบ 100% ชุดฟอนต์ IBM Plex Sans Thai ขนาดปกติสำหรับจอ Full HD 1080p",
+    "description": "## AstraThai EU4 — รุ่นฟอนต์ปกติ (1080p / Full HD)\n\nมอดแปลภาษาไทยสำหรับ **Europa Universalis IV** แพ็กเกจ .zip มาตรฐานสำหรับระบบฐานข้อมูล **Astralia Connect** รองรับการกด **ติดตั้ง เปิด/ปิด และอัปเดตอัตโนมัติใน Astra Mod Loader** โดยตรง\n\n### จุดเด่นหลัก\n- **แปลไทยครบ 100%** ทั้ง 143 ไฟล์หลักของเกม (UI, อีเวนต์, ภารกิจ, นโยบาย, การทูต) พร้อมคงชื่อแผนที่ 3 มิติเป็นภาษาอังกฤษสะอาดอ่านง่าย\n- **ฟอนต์ IBM Plex Sans Thai ครบ 25 ชุด (ขนาดปกติ 1080p)** ปรับ lineHeight และตำแหน่งสระ/วรรณยุกต์ตรงเป๊ะ ไม่จม ไม่ล้นกรอบ UI\n- **พร้อมใช้งานทันทีใน Astra Mod Loader** กดปุ่ม **ติดตั้งผ่าน Astra Mod Loader** จากหน้าเว็บนี้ได้เลย ระบบจะดาวน์โหลด ตรวจ SHA-256 แตกไฟล์ และเปิดใช้งานใน dlc_load.json ให้อัตโนมัติ\n\n> หมายเหตุ: หากใช้จอความละเอียด **2K (2560×1440)** แนะนำให้เลือกติดตั้งรุ่น **AstraThai EU4 — ฟอนต์จอ 2K (+30%)** แทน (และควรเปิดใช้งานทีละ 1 รุ่นเท่านั้น)",
+    "gameName": "Europa Universalis IV",
     "category": "Localisation",
     "tags": [
       "Thai",
       "EU4",
-      "Europa Universalis IV",
-      "Font 2K",
-      "Localisation"
+      "1080p",
+      "Localisation",
+      "ZIP"
     ],
     "author": "Astralia Community",
     "authorRole": "Maintainer",
@@ -20,19 +21,21 @@
       "1.37.50.1",
       "1.37.x"
     ],
-    "requirements": [],
+    "requirements": [
+      "Europa Universalis IV (Steam / Epic แท้)"
+    ],
     "coverImage": "./uploads/mods/thumbnail-mxnbfjpt.webp",
     "screenshots": [],
     "versions": [
       {
-        "id": "ver-astrathai-110",
+        "id": "ver-astrathai-std-110",
         "version": "1.1.0",
         "releaseDate": "2026-12-14",
-        "changelog": "- แปลไทยครบ 100% ทั้ง 143 ไฟล์หลักของ EU4 โดยคงชื่อแผนที่ 3 มิติเป็นภาษาอังกฤษสะอาด\n- อัปเกรดฟอนต์ทั้ง 25 ชุดเป็น IBM Plex Sans Thai แก้ปัญหาฟอนต์จมและสระ/วรรณยุกต์สมบูรณ์\n- เพิ่มตัวเลือกชุดฟอนต์ Standard (1080p) และ 2K (+30%) สลับใช้งานได้ตลอดเวลา\n- รองรับการดาวน์โหลด ตรวจ SHA-256 และติดตั้งผ่าน Astra Mod Loader + Astralia Connect โดยตรง",
-        "fileName": "AstraThai_EU4_Installer.exe",
-        "fileSizeBytes": 7562752,
-        "sha256": "13ecf18fac8f2be8e711b4e153d4360903fecf3b1d4cd74d0f34f297d46f20e5",
-        "downloadUrl": "./uploads/mods/AstraThai_EU4_Installer.exe",
+        "changelog": "- เปลี่ยนเป็นแพ็กเกจ .zip มาตรฐานพร้อม descriptor.mod และ AstraThai.mod (ยกเลิกตัวติดตั้ง .exe)\n- แปลไทยครบ 100% ทั้ง 143 ไฟล์หลัก คงชื่อแผนที่ภาษาอังกฤษสะอาด\n- ฟอนต์ IBM Plex Sans Thai 25 ชุด ขนาดปกติพอดีจอ 1080p แก้ปัญหาฟอนต์จมสมบูรณ์\n- รองรับการกดติดตั้งตรงจากเว็บผ่าน astramod:// และการอัปเดตอัตโนมัติใน Astra Mod Loader",
+        "fileName": "AstraThai_EU4_Standard_1080p.zip",
+        "fileSizeBytes": 6565713,
+        "sha256": "5a4d2a343470461f54d3038ae415c174ddcb8f3bd538a191c1e0a3cd65924e72",
+        "downloadUrl": "./uploads/mods/AstraThai_EU4_Standard_1080p.zip",
         "gameVersion": "1.37.50.1",
         "isLatest": true,
         "downloads": 0
@@ -44,7 +47,57 @@
     "featured": true,
     "repoUrl": "",
     "createdAt": "2026-12-14T13:32:57.886Z",
-    "updatedAt": "2026-12-14T15:34:45.041Z",
-    "gameName": "Europa Universalis IV"
+    "updatedAt": "2026-12-14T15:52:48.328Z"
+  },
+  {
+    "id": "mod-astrathai-eu4-2k",
+    "slug": "astrathai-eu4-2k",
+    "title": "AstraThai EU4 — ฟอนต์จอ 2K (+30%)",
+    "tagline": "มอดแปลไทย Europa Universalis IV ครบ 100% ชุดฟอนต์ IBM Plex Sans Thai ขยายใหญ่ +30% สำหรับจอ 2K (2560×1440)",
+    "description": "## AstraThai EU4 — รุ่นฟอนต์จอ 2K (2560×1440 / QHD +30%)\n\nมอดแปลภาษาไทยสำหรับ **Europa Universalis IV** รุ่นปรับขนาดฟอนต์ใหญ่พิเศษ **+30%** สำหรับผู้เล่นจอ **2K / QHD** แพ็กเกจ .zip มาตรฐานบน **Astralia Connect** ที่เชื่อมต่อกับ **Astra Mod Loader** โดยตรง\n\n### จุดเด่นหลัก\n- **ฟอนต์ใหญ่คมชัด +30% ครบทั้ง 25 ชุด** (IBM Plex Sans Thai) อ่านง่ายสบายตาบนจอ 2560×1440 สระและวรรณยุกต์ไม่ทับ ไม่จม\n- **แปลไทยครบ 100%** ทั้ง 143 ไฟล์หลักของเกม พร้อมคงชื่อแผนที่ 3 มิติเป็นภาษาอังกฤษสะอาด\n- **ติดตั้ง & อัปเดตตรงใน Astra Mod Loader** กดปุ่ม **ติดตั้งผ่าน Astra Mod Loader** จากหน้าเว็บนี้ได้ทันที แยกโฟลเดอร์ AstraThai_2K ชัดเจน ไม่ชนกับรุ่น 1080p\n\n> หมายเหตุ: สามารถติดตั้งไว้คู่กับรุ่น **ฟอนต์ปกติ (1080p)** ใน Astra Mod Loader แล้วเลือกสลับเปิด/ปิดทีละรุ่นได้ทันที",
+    "gameName": "Europa Universalis IV",
+    "category": "Localisation",
+    "tags": [
+      "Thai",
+      "EU4",
+      "2K",
+      "QHD",
+      "Localisation",
+      "ZIP"
+    ],
+    "author": "Astralia Community",
+    "authorRole": "Maintainer",
+    "license": "MIT",
+    "compatibility": [
+      "1.37.50.1",
+      "1.37.x"
+    ],
+    "requirements": [
+      "Europa Universalis IV (Steam / Epic แท้)"
+    ],
+    "coverImage": "./uploads/mods/thumbnail-mxnbfjpt.webp",
+    "screenshots": [],
+    "versions": [
+      {
+        "id": "ver-astrathai-2k-110",
+        "version": "1.1.0",
+        "releaseDate": "2026-12-14",
+        "changelog": "- แพ็กเกจ .zip แยกเฉพาะรุ่นจอ 2K (+30%) พร้อม AstraThai_2K.mod (ยกเลิกตัวติดตั้ง .exe)\n- ขยายขนาดฟอนต์ IBM Plex Sans Thai ครบทั้ง 25 ชุดเพิ่ม +30% คมชัดสำหรับจอ 2560×1440\n- แปลไทยครบ 100% ทั้ง 143 ไฟล์หลัก คงชื่อแผนที่ภาษาอังกฤษสะอาด\n- รองรับการกดติดตั้งตรงจากเว็บผ่าน astramod:// และการอัปเดตอัตโนมัติใน Astra Mod Loader",
+        "fileName": "AstraThai_EU4_2K.zip",
+        "fileSizeBytes": 6842265,
+        "sha256": "8ca2e5deca8bee2bcc598e7b3874fe1a128c06f8faf980ce0a85789259f666d8",
+        "downloadUrl": "./uploads/mods/AstraThai_EU4_2K.zip",
+        "gameVersion": "1.37.50.1",
+        "isLatest": true,
+        "downloads": 0
+      }
+    ],
+    "downloads": 0,
+    "likes": 0,
+    "status": "published",
+    "featured": true,
+    "repoUrl": "",
+    "createdAt": "2026-12-14T15:52:48.328Z",
+    "updatedAt": "2026-12-14T15:52:48.328Z"
   }
 ]

@@ -7,8 +7,11 @@ import {
   Copy,
   Download,
   ExternalLink,
+  FileJson,
   Heart,
+  Link2,
   Package,
+  Rocket,
   Share2,
   ShieldCheck,
   Tag,
@@ -61,6 +64,56 @@ export const ModDetailPage: React.FC = () => {
   const saved = isBookmarked('mods', mod.id);
   const liked = isLiked(`mod-${mod.id}`);
   const relatedMods = db.mods.filter((m) => m.id !== mod.id && m.status === 'published').slice(0, 3);
+
+  const buildLauncherInstallUri = (ver: ModVersion) => {
+    const params = new URLSearchParams();
+    params.set('slug', mod.slug);
+    params.set('version', ver.version);
+    return `astramod://install?${params.toString()}`;
+  };
+
+  const handleInstallInLauncher = (ver: ModVersion) => {
+    recordModDownload(mod.id, ver.id);
+    const uri = buildLauncherInstallUri(ver);
+    window.location.href = uri;
+    notify(`กำลังเปิด Astra Mod Loader เพื่อติดตั้ง ${mod.title} v${ver.version}...`);
+  };
+
+  const handleDownloadManifestJson = (ver: ModVersion) => {
+    const manifest = {
+      schema: 'astralia-mod-manifest/v1',
+      platform: 'Astralia Connect',
+      modId: mod.id,
+      slug: mod.slug,
+      title: mod.title,
+      tagline: mod.tagline,
+      gameName: mod.gameName || '',
+      category: mod.category,
+      author: mod.author,
+      license: mod.license,
+      compatibility: mod.compatibility,
+      version: ver.version,
+      gameVersion: ver.gameVersion,
+      fileName: ver.fileName,
+      fileSizeBytes: ver.fileSizeBytes,
+      sha256: ver.sha256,
+      downloadUrl: ver.downloadUrl
+        ? new URL(resolveAssetUrl(ver.downloadUrl), window.location.href).toString()
+        : '',
+      launcherUri: buildLauncherInstallUri(ver),
+      changelog: ver.changelog,
+    };
+    const blob = new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${mod.slug}-v${ver.version}.astramod.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    notify(`ดาวน์โหลดไฟล์ฐานมอด ${mod.slug}-v${ver.version}.astramod.json แล้ว`);
+  };
 
   const handleDownloadVersion = (ver: ModVersion) => {
     recordModDownload(mod.id, ver.id);
@@ -200,51 +253,86 @@ export const ModDetailPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+            <div className="mt-6 space-y-2.5">
               {latestVersion && (
-                <button
-                  type="button"
-                  onClick={() => handleDownloadVersion(latestVersion)}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 via-blue-600 to-blue-700 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-sky-500/25 transition hover:from-sky-600 hover:to-blue-800"
-                >
-                  <Download className="h-4 w-4" />
-                  ดาวน์โหลดล่าสุด (v{latestVersion.version})
-                </button>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => handleInstallInLauncher(latestVersion)}
+                    className="inline-flex flex-1 min-w-[220px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 via-blue-600 to-blue-700 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-sky-500/25 transition hover:from-sky-600 hover:to-blue-800"
+                  >
+                    <Rocket className="h-4 w-4" />
+                    ติดตั้งผ่าน Astra Mod Loader (v{latestVersion.version})
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadVersion(latestVersion)}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-sky-300 bg-sky-50 px-4 py-3.5 text-sm font-bold text-blue-700 transition hover:bg-sky-100 dark:border-sky-700 dark:bg-sky-950/60 dark:text-sky-300 dark:hover:bg-sky-900/60"
+                  >
+                    <Download className="h-4 w-4" />
+                    ดาวน์โหลด .zip
+                  </button>
+                </div>
               )}
 
-              <button
-                type="button"
-                onClick={() => toggleLike(`mod-${mod.id}`)}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-4 py-3.5 text-sm font-bold transition ${
-                  liked
-                    ? 'border-sky-500 bg-sky-50 text-blue-700 dark:bg-sky-500/20 dark:text-sky-300'
-                    : 'border-sky-200 bg-white text-slate-700 hover:border-sky-400 dark:border-sky-800 dark:bg-[#08152C] dark:text-slate-200'
-                }`}
-              >
-                <Heart className={`h-4 w-4 ${liked ? 'fill-current text-sky-500' : ''}`} />
-                ถูกใจ
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                {latestVersion && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => copyText(buildLauncherInstallUri(latestVersion), 'launcher-uri')}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:border-sky-400 dark:border-sky-800 dark:bg-[#08152C] dark:text-slate-200"
+                    >
+                      {copiedHash === 'launcher-uri' ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Link2 className="h-3.5 w-3.5 text-sky-500" />}
+                      {copiedHash === 'launcher-uri' ? 'คัดลอกลิงก์ติดตั้งแล้ว' : 'คัดลอกลิงก์ติดตั้งตรง'}
+                    </button>
 
-              <button
-                type="button"
-                onClick={() => toggleBookmark('mods', mod.id)}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-4 py-3.5 text-sm font-bold transition ${
-                  saved
-                    ? 'border-blue-600 bg-blue-600 text-white'
-                    : 'border-sky-200 bg-white text-slate-700 hover:border-sky-400 dark:border-sky-800 dark:bg-[#08152C] dark:text-slate-200'
-                }`}
-              >
-                <Bookmark className={`h-4 w-4 ${saved ? 'fill-current' : ''}`} />
-              </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadManifestJson(latestVersion)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:border-sky-400 dark:border-sky-800 dark:bg-[#08152C] dark:text-slate-200"
+                    >
+                      <FileJson className="h-3.5 w-3.5 text-sky-500" />
+                      ฐานมอด (.json)
+                    </button>
+                  </>
+                )}
 
-              <button
-                type="button"
-                onClick={() => copyText(window.location.href, 'share')}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-white px-4 py-3.5 text-sm font-bold text-slate-700 hover:border-sky-400 dark:border-sky-800 dark:bg-[#08152C] dark:text-slate-200"
-                aria-label="แชร์ลิงก์"
-              >
-                <Share2 className="h-4 w-4" />
-              </button>
+                <button
+                  type="button"
+                  onClick={() => toggleLike(`mod-${mod.id}`)}
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-bold transition ${
+                    liked
+                      ? 'border-sky-500 bg-sky-50 text-blue-700 dark:bg-sky-500/20 dark:text-sky-300'
+                      : 'border-sky-200 bg-white text-slate-700 hover:border-sky-400 dark:border-sky-800 dark:bg-[#08152C] dark:text-slate-200'
+                  }`}
+                >
+                  <Heart className={`h-3.5 w-3.5 ${liked ? 'fill-current text-sky-500' : ''}`} />
+                  ถูกใจ
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => toggleBookmark('mods', mod.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-bold transition ${
+                    saved
+                      ? 'border-blue-600 bg-blue-600 text-white'
+                      : 'border-sky-200 bg-white text-slate-700 hover:border-sky-400 dark:border-sky-800 dark:bg-[#08152C] dark:text-slate-200'
+                  }`}
+                >
+                  <Bookmark className={`h-3.5 w-3.5 ${saved ? 'fill-current' : ''}`} />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => copyText(window.location.href, 'share')}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:border-sky-400 dark:border-sky-800 dark:bg-[#08152C] dark:text-slate-200"
+                  aria-label="แชร์ลิงก์"
+                >
+                  <Share2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -312,14 +400,24 @@ export const ModDetailPage: React.FC = () => {
                         {formatThaiDate(ver.releaseDate, lang)}
                       </span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDownloadVersion(ver)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-bold text-white hover:bg-blue-800 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400"
-                    >
-                      <Download className="h-3.5 w-3.5" />
-                      ดาวน์โหลด ({formatBytes(ver.fileSizeBytes)})
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleInstallInLauncher(ver)}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-800 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400"
+                      >
+                        <Rocket className="h-3.5 w-3.5" />
+                        ติดตั้งใน Launcher
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadVersion(ver)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-white px-3.5 py-2 text-xs font-bold text-blue-700 hover:bg-sky-50 dark:border-sky-700 dark:bg-[#0D1E3B] dark:text-sky-300"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        โหลด .zip ({formatBytes(ver.fileSizeBytes)})
+                      </button>
+                    </div>
                   </div>
                   {ver.changelog && (
                     <p className="mt-2.5 text-sm text-slate-700 dark:text-slate-300">{ver.changelog}</p>

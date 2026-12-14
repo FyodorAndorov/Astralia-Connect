@@ -2,8 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   CheckCircle2,
+  Copy,
   Edit3,
   FileArchive,
+  FileJson,
+  Link2,
   Loader2,
   Package,
   Plus,
@@ -99,6 +102,56 @@ export const AdminModsPage: React.FC = () => {
     if (!editing) return;
     setHashingIndex(versionIdx);
     try {
+      // Allow developers to import a .json Mod Database Manifest directly
+      if (file.name.toLowerCase().endsWith('.json')) {
+        const text = await file.text();
+        const manifest = JSON.parse(text) as {
+          title?: string;
+          slug?: string;
+          tagline?: string;
+          gameName?: string;
+          category?: string;
+          author?: string;
+          license?: string;
+          compatibility?: string[];
+          version?: string;
+          gameVersion?: string;
+          fileName?: string;
+          fileSizeBytes?: number;
+          sha256?: string;
+          downloadUrl?: string;
+          changelog?: string;
+        };
+        const nextVersions = [...editing.versions];
+        const current = nextVersions[versionIdx];
+        nextVersions[versionIdx] = {
+          ...current,
+          version: manifest.version || current.version,
+          gameVersion: manifest.gameVersion || current.gameVersion,
+          fileName: manifest.fileName || current.fileName,
+          fileSizeBytes: Number(manifest.fileSizeBytes) || current.fileSizeBytes,
+          sha256: manifest.sha256 || current.sha256,
+          downloadUrl: manifest.downloadUrl || current.downloadUrl,
+          changelog: manifest.changelog || current.changelog,
+        };
+        setEditing({
+          ...editing,
+          title: editing.title || manifest.title || '',
+          slug: editing.slug || manifest.slug || '',
+          tagline: editing.tagline || manifest.tagline || '',
+          gameName: editing.gameName || manifest.gameName || '',
+          category: editing.category || manifest.category || 'Localisation',
+          author: editing.author || manifest.author || '',
+          license: editing.license || manifest.license || 'MIT',
+          versions: nextVersions,
+        });
+        if (Array.isArray(manifest.compatibility) && manifest.compatibility.length > 0 && !compatInput) {
+          setCompatInput(manifest.compatibility.join(', '));
+        }
+        notify(`นำเข้าข้อมูลฐานมอดจาก ${file.name} สำเร็จ!`);
+        return;
+      }
+
       const sha = await hashFileSha256(file);
       const nextVersions = [...editing.versions];
       const current = nextVersions[versionIdx];
@@ -119,10 +172,10 @@ export const AdminModsPage: React.FC = () => {
           sizeBytes: file.size,
         });
         downloadUrl = `./uploads/mods/${cleanName}`;
-        notify(`เตรียมไฟล์ ${cleanName} (${formatBytes(file.size)}) พร้อมคำนวณ SHA-256 แล้ว`);
+        notify(`เตรียมแพ็กเกจ ${cleanName} (${formatBytes(file.size)}) พร้อมคำนวณ SHA-256 แล้ว`);
       } else {
         notify(
-          `คำนวณขนาดไฟล์ (${formatBytes(file.size)}) และ SHA-256 สำเร็จ! สำหรับไฟล์ใหญ่กว่า 15MB ให้วางลิงก์ดาวน์โหลดภายนอก (เช่น Google Drive / MediaFire / ลิงก์ตรง)`,
+          `คำนวณขนาดไฟล์ (${formatBytes(file.size)}) และ SHA-256 สำเร็จ! สำหรับไฟล์ใหญ่กว่า 15MB ให้วางลิงก์ดาวน์โหลดตรงของไฟล์ .zip`,
           'info'
         );
       }
@@ -137,10 +190,47 @@ export const AdminModsPage: React.FC = () => {
       };
       setEditing({ ...editing, versions: nextVersions });
     } catch {
-      notify('ไม่สามารถอ่านไฟล์มอดได้', 'error');
+      notify('ไม่สามารถอ่านไฟล์มอดหรือไฟล์ฐานมอด (.json) ได้', 'error');
     } finally {
       setHashingIndex(null);
     }
+  };
+
+  const exportModManifestJson = (mod: ModItem) => {
+    const latest = mod.versions.find((v) => v.isLatest) || mod.versions[0];
+    const slug = mod.slug || slugify(mod.title || 'mod');
+    const launcherUri = `astramod://install?slug=${encodeURIComponent(slug)}${latest?.version ? `&version=${encodeURIComponent(latest.version)}` : ''}`;
+    const manifest = {
+      schema: 'astralia-mod-manifest/v1',
+      platform: 'Astralia Connect',
+      modId: mod.id,
+      slug,
+      title: mod.title,
+      tagline: mod.tagline,
+      gameName: mod.gameName || '',
+      category: mod.category,
+      author: mod.author,
+      license: mod.license,
+      compatibility: mod.compatibility,
+      version: latest?.version || '1.0.0',
+      gameVersion: latest?.gameVersion || '',
+      fileName: latest?.fileName || '',
+      fileSizeBytes: latest?.fileSizeBytes || 0,
+      sha256: latest?.sha256 || '',
+      downloadUrl: latest?.downloadUrl || '',
+      launcherUri,
+      changelog: latest?.changelog || '',
+    };
+    const blob = new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${slug}-v${manifest.version}.astramod.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    notify(`ส่งออกไฟล์ฐานมอด ${slug}-v${manifest.version}.astramod.json แล้ว`);
   };
 
   const handleSave = (e: React.FormEvent) => {
@@ -336,6 +426,14 @@ export const AdminModsPage: React.FC = () => {
                         </button>
                         <button
                           type="button"
+                          onClick={() => exportModManifestJson(mod)}
+                          className="rounded-lg p-1.5 text-sky-600 hover:bg-sky-50 dark:text-sky-300 dark:hover:bg-white/5"
+                          title="ส่งออกไฟล์ฐานมอด (.astramod.json)"
+                        >
+                          <FileJson className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => openEditor(mod)}
                           className="rounded-lg p-1.5 text-blue-600 hover:bg-sky-50 dark:text-sky-300 dark:hover:bg-white/5"
                           title="แก้ไขมอด"
@@ -362,10 +460,11 @@ export const AdminModsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Hidden Mod File Input */}
+      {/* Hidden Mod File Input (.zip or .json manifest) */}
       <input
         ref={modFileInputRef}
         type="file"
+        accept=".zip,.json,.7z,.mod,.jar,.pak"
         className="hidden"
         onChange={(e) => {
           const f = e.target.files?.[0];
@@ -416,15 +515,26 @@ export const AdminModsPage: React.FC = () => {
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">
-                    เกม / โปรแกรมที่ใช้มอดนี้
+                    เกม / โปรแกรมที่ใช้มอดนี้ * (สำหรับเชื่อมกับเกมแท้ใน Astra Mod Loader)
                   </label>
                   <input
                     type="text"
+                    list="astralia-supported-games"
                     value={editing.gameName || ''}
                     onChange={(e) => setEditing({ ...editing, gameName: e.target.value })}
-                    placeholder="เช่น Europa Universalis IV, Minecraft, HOI4"
+                    placeholder="เช่น Europa Universalis IV, Hearts of Iron IV, Stardew Valley"
                     className="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm dark:border-sky-800 dark:bg-[#08152C] dark:text-white"
                   />
+                  <datalist id="astralia-supported-games">
+                    <option value="Europa Universalis IV" />
+                    <option value="Hearts of Iron IV" />
+                    <option value="Crusader Kings III" />
+                    <option value="Victoria 3" />
+                    <option value="Stellaris" />
+                    <option value="Stardew Valley" />
+                    <option value="RimWorld" />
+                    <option value="Cities: Skylines" />
+                  </datalist>
                 </div>
               </div>
 
@@ -625,7 +735,7 @@ export const AdminModsPage: React.FC = () => {
                             ) : (
                               <Upload className="h-3.5 w-3.5" />
                             )}
-                            เลือกไฟล์มอด &amp; คำนวณ SHA-256
+                            อัปโหลด .zip หรือนำเข้าฐานมอด (.json)
                           </button>
                           {editing.versions.length > 1 && (
                             <button
@@ -732,6 +842,43 @@ export const AdminModsPage: React.FC = () => {
                       />
                     </div>
                   ))}
+                </div>
+
+                {/* Live Direct-to-Launcher Distribution Link & Manifest Export for Developers */}
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200/80 bg-white/90 px-3.5 py-2.5 text-xs dark:border-sky-800/70 dark:bg-[#0D1E3B]">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Link2 className="h-4 w-4 shrink-0 text-sky-500" />
+                    <span className="truncate font-mono text-[11px] text-slate-600 dark:text-sky-200">
+                      astramod://install?slug={editing.slug || slugify(editing.title || 'mod')}
+                      {editing.versions[0]?.version ? `&version=${editing.versions[0].version}` : ''}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const uri = `astramod://install?slug=${encodeURIComponent(editing.slug || slugify(editing.title || 'mod'))}${editing.versions[0]?.version ? `&version=${encodeURIComponent(editing.versions[0].version)}` : ''}`;
+                        try {
+                          await navigator.clipboard.writeText(uri);
+                          notify('คัดลอกลิงก์ติดตั้งตรงใน Astra Mod Loader แล้ว');
+                        } catch {
+                          notify('ไม่สามารถคัดลอกได้อัตโนมัติ', 'error');
+                        }
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-blue-700 hover:bg-sky-100 dark:bg-sky-900/60 dark:text-sky-300"
+                    >
+                      <Copy className="h-3 w-3" />
+                      คัดลอกลิงก์ติดตั้งตรง
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => exportModManifestJson(editing)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-blue-700 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-blue-800 dark:bg-sky-500 dark:text-slate-950"
+                    >
+                      <FileJson className="h-3 w-3" />
+                      ส่งออกฐานมอด (.json)
+                    </button>
+                  </div>
                 </div>
               </div>
 
