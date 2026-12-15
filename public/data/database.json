@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastModified": "2026-12-14T21:49:31.555Z",
+  "lastModified": "2026-12-15T12:27:44.531Z",
   "settings": {
     "siteName": "Astralia Connect",
     "tagline": "ศูนย์รวมมอด อัพเดทโปรแกรม สารานุกรม และคลังความรู้ชุมชน",
@@ -123,6 +123,117 @@
       "repoUrl": "",
       "createdAt": "2026-12-14T15:52:48.328Z",
       "updatedAt": "2026-12-14T15:52:48.328Z"
+    },
+    {
+      "id": "mod-astrathai-hoi4-standard",
+      "slug": "astrathai-hoi4-astralist-standard",
+      "title": "AstraThai Localisation for Hoi4 - Astralist Edition (Standard 1080p)",
+      "tagline": "ม็อดแปลไทย Hearts of Iron IV (1.20.1.0 + DLC ครบชุด) รุ่นฟอนต์มาตรฐาน Sarabun เส้นเพรียวคมขนาดพอดีสำหรับจอ Full HD 1080p",
+      "description": "## AstraThai Localisation for Hoi4 - Astralist Edition (Standard 1080p)\n\nม็อดแปลภาษาไทยฉบับสมบูรณ์สำหรับ **Hearts of Iron IV** (รองรับเวอร์ชัน **1.20.1.0** และ DLC ครบทุกชุด) รุ่นฟอนต์มาตรฐาน **Sarabun** แบบครบจบในตัว พร้อมรองรับการติดตั้งผ่าน **Astra Mod Loader** และ **Paradox Launcher**\n\n### จุดเด่นหลัก\n- **แปลภาษาไทยครบทั้งเกมหลักและ DLC ทุกชุด** ครอบคลุม **215 ไฟล์คำแปล (120,292 / 125,645 คีย์ = 95.74%)** ผ่านการตรวจสอบไวยากรณ์ตัวแปร รหัสสี และไอคอนครบ 100% (0 ข้อผิดพลาด)\n- **ฟอนต์ Sarabun เส้นเพรียวคม ขนาดพอดีจอ 1080p** แบบประกอบอักขระสำเร็จรูป (689 คลัสเตอร์ไทย) สระบน/ล่างและวรรณยุกต์ไม่ลอยไม่ซ้อน ตัวเลขใช้ฟอนต์เดียวกัน ไม่มีสัญลักษณ์ `?` บนหน้าโหลดเกมและทูลทิป\n- **คมชัดทุกพื้นหลัง** ปรับชื่อประเทศบนแผนที่ 3 มิติเป็นสีขาวงาช้างอุ่นขอบดำหนาอ่านง่ายทั้งกลางวันและกลางคืน และแก้สีตัวอักษรหน้าการวิจัย/กระดาษเอกสาร (`inverted` หมึกดำล้วน + ขอบดำ 8 ทิศทาง)\n- **รองรับ Ironman / Achievement** และพร้อมใช้งานแบบ Standalone ในไฟล์เดียว (มีคำแปลและฟอนต์ครบในตัว)\n\n### วิธีติดตั้ง\n1. กด **ติดตั้งผ่าน Astra Mod Loader** หรือแตกไฟล์ `.zip` ลงใน `Documents\\Paradox Interactive\\Hearts of Iron IV\\mod\\`\n2. เปิด **Paradox Launcher** -> **Playsets** -> เปิดใช้งาน **AstraThai Localisation for Hoi4 - Astralist Edition (Standard)** เพียงตัวเดียว\n3. ตั้งค่าภาษาของตัวเกมเป็น **English** แล้วเข้าเล่นได้ทันที\n\n> หมายเหตุ: หากใช้จอความละเอียด **2K (2560×1440)** แนะนำให้เลือกติดตั้งรุ่น **AstraThai Localisation for Hoi4 - Astralist Edition (2K +40%)** แทน (เลือกเปิดใช้งานทีละ 1 รุ่นเท่านั้น)",
+      "gameName": "Hearts of Iron IV",
+      "category": "Localisation",
+      "tags": [
+        "Thai",
+        "HOI4",
+        "1080p",
+        "Localisation",
+        "Sarabun",
+        "Astralist",
+        "ZIP"
+      ],
+      "author": "Astralia Community",
+      "authorRole": "Maintainer",
+      "license": "MIT / SIL OFL 1.1",
+      "compatibility": [
+        "1.20.1.0",
+        "1.20.x"
+      ],
+      "requirements": [
+        "Hearts of Iron IV (Steam / Microsoft Store แท้)"
+      ],
+      "coverImage": "./uploads/mods/astrathai-hoi4-cover-16x9.jpg",
+      "screenshots": [
+        "./uploads/mods/astrathai-hoi4-shot-1.png",
+        "./uploads/mods/astrathai-hoi4-shot-2.png"
+      ],
+      "versions": [
+        {
+          "id": "ver-astrathai-hoi4-std-100",
+          "version": "1.0.0",
+          "releaseDate": "2026-12-15",
+          "changelog": "- เปิดตัว AstraThai Localisation for Hoi4 - Astralist Edition v1.0.0 รองรับ HOI4 1.20.1.0 + DLC ครบทุกชุด\n- แปลภาษาไทย 215 ไฟล์ (120,292 คีย์ = 95.74%) ผ่าน QC ไวยากรณ์ 100% (0 ข้อผิดพลาด)\n- ใช้ฟอนต์ Sarabun เส้นเพรียวคม (Regular / Medium / SemiBold) ขนาดพอดีจอ 1080p ประกอบอักขระไทยไม่ลอย\n- ปรับสีชื่อประเทศบนแผนที่ (ขาวงาช้างอุ่นขอบดำหนา) และแก้สีข้อความหน้าการวิจัย/กระดาษเอกสารคมชัดทุกจุด\n- แพ็กเกจ .zip แบบ Standalone พร้อม descriptor.mod, AstraThai.mod และปก thumbnail.png ในตัว",
+          "fileName": "AstraThai_Localisation_for_Hoi4_Astralist_Standard_v1.0.0.zip",
+          "fileSizeBytes": 15252832,
+          "sha256": "c21a9035e4cb85e36776482d463521a8cc9037b7c4c175ba6e876640ab17ab1c",
+          "downloadUrl": "./uploads/mods/AstraThai_Localisation_for_Hoi4_Astralist_Standard_v1.0.0.zip",
+          "gameVersion": "1.20.1.0",
+          "isLatest": true,
+          "downloads": 0
+        }
+      ],
+      "downloads": 0,
+      "likes": 0,
+      "status": "published",
+      "featured": true,
+      "repoUrl": "",
+      "createdAt": "2026-12-15T12:27:44.531Z",
+      "updatedAt": "2026-12-15T12:27:44.531Z"
+    },
+    {
+      "id": "mod-astrathai-hoi4-2k",
+      "slug": "astrathai-hoi4-astralist-2k",
+      "title": "AstraThai Localisation for Hoi4 - Astralist Edition (2K +40%)",
+      "tagline": "ม็อดแปลไทย Hearts of Iron IV (1.20.1.0 + DLC ครบชุด) รุ่นฟอนต์ 2K ขยาย +40% คมชัดระดับ Native สำหรับจอ 2560×1440",
+      "description": "## AstraThai Localisation for Hoi4 - Astralist Edition (2K / QHD +40%)\n\nม็อดแปลภาษาไทยฉบับสมบูรณ์สำหรับ **Hearts of Iron IV** (รองรับเวอร์ชัน **1.20.1.0** และ DLC ครบทุกชุด) รุ่นพิเศษสำหรับหน้าจอ **2K (2560×1440)** ขยายขนาดฟอนต์ UI ทั้งหมดจากรุ่นมาตรฐาน **+40%** แบบ Native คมชัดโดยไม่ต้องเร่ง UI Scale จนเบลอ\n\n### จุดเด่นหลัก\n- **ฟอนต์ Sarabun ขยายขนาด +40% ระดับ Native สำหรับจอ 2K** เส้นเพรียวคม อ่านง่ายสบายตาทุกหน้าจอ สระบน/ล่างและวรรณยุกต์ไม่ลอยไม่ซ้อน ตัวเลขฟอนต์เดียวกัน ไม่มีสัญลักษณ์ `?`\n- **แปลภาษาไทยครบทั้งเกมหลักและ DLC ทุกชุด** ครอบคลุม **215 ไฟล์คำแปล (120,292 / 125,645 คีย์ = 95.74%)** ผ่านการตรวจสอบไวยากรณ์ 100% (0 ข้อผิดพลาด)\n- **คมชัดทุกพื้นหลัง** ชื่อประเทศบนแผนที่ 3 มิติสีขาวงาช้างอุ่นขอบดำหนาอ่านง่ายทั้งกลางวันและกลางคืน และแก้สีตัวอักษรหน้าการวิจัย/กระดาษเอกสาร (`inverted` หมึกดำล้วน + ขอบดำ 8 ทิศทาง)\n- **แพ็กเกจ Standalone ครบจบในตัว** แยกโฟลเดอร์ `AstraThai_2K` ชัดเจน ไม่ชนกับรุ่น Standard และรองรับ **Ironman / Achievement**\n\n### วิธีติดตั้ง\n1. กด **ติดตั้งผ่าน Astra Mod Loader** หรือแตกไฟล์ `.zip` ลงใน `Documents\\Paradox Interactive\\Hearts of Iron IV\\mod\\`\n2. เปิด **Paradox Launcher** -> **Playsets** -> เปิดใช้งาน **AstraThai Localisation for Hoi4 - Astralist Edition (2K +40%)** เพียงตัวเดียว\n3. ตั้งค่าภาษาของตัวเกมเป็น **English** แล้วเข้าเล่นได้ทันที\n\n> หมายเหตุ: หากใช้จอ **Full HD (1080p)** แนะนำให้เลือกรุ่น **AstraThai Localisation for Hoi4 - Astralist Edition (Standard 1080p)** แทน (เลือกเปิดใช้งานทีละ 1 รุ่นเท่านั้น)",
+      "gameName": "Hearts of Iron IV",
+      "category": "Localisation",
+      "tags": [
+        "Thai",
+        "HOI4",
+        "2K",
+        "QHD",
+        "Localisation",
+        "Sarabun",
+        "Astralist",
+        "ZIP"
+      ],
+      "author": "Astralia Community",
+      "authorRole": "Maintainer",
+      "license": "MIT / SIL OFL 1.1",
+      "compatibility": [
+        "1.20.1.0",
+        "1.20.x"
+      ],
+      "requirements": [
+        "Hearts of Iron IV (Steam / Microsoft Store แท้)"
+      ],
+      "coverImage": "./uploads/mods/astrathai-hoi4-cover-16x9.jpg",
+      "screenshots": [
+        "./uploads/mods/astrathai-hoi4-shot-1.png",
+        "./uploads/mods/astrathai-hoi4-shot-2.png"
+      ],
+      "versions": [
+        {
+          "id": "ver-astrathai-hoi4-2k-100",
+          "version": "1.0.0",
+          "releaseDate": "2026-12-15",
+          "changelog": "- เปิดตัว AstraThai Localisation for Hoi4 - Astralist Edition (2K +40%) v1.0.0 รองรับ HOI4 1.20.1.0 + DLC ครบทุกชุด\n- ขยายขนาดฟอนต์ UI Sarabun ทั้งหมด +40% (1.40x) คมชัดระดับ Native สำหรับจอ 2560x1440\n- แปลภาษาไทยครบ 215 ไฟล์ (120,292 คีย์ = 95.74%) ผ่าน QC ไวยากรณ์ 100% (0 ข้อผิดพลาด)\n- ปรับสีชื่อประเทศบนแผนที่ (ขาวงาช้างอุ่นขอบดำหนา) และแก้สีข้อความหน้าการวิจัย/กระดาษเอกสารคมชัดทุกจุด\n- แพ็กเกจ .zip แบบ Standalone แยกโฟลเดอร์ AstraThai_2K พร้อม AstraThai_2K.mod และปก thumbnail.png ในตัว",
+          "fileName": "AstraThai_Localisation_for_Hoi4_Astralist_2K_v1.0.0.zip",
+          "fileSizeBytes": 14756926,
+          "sha256": "3ff9a105f13dd7f5ca983e0fb22a36c03feeaefca4487984f0f9337f1d869536",
+          "downloadUrl": "./uploads/mods/AstraThai_Localisation_for_Hoi4_Astralist_2K_v1.0.0.zip",
+          "gameVersion": "1.20.1.0",
+          "isLatest": true,
+          "downloads": 0
+        }
+      ],
+      "downloads": 0,
+      "likes": 0,
+      "status": "published",
+      "featured": true,
+      "repoUrl": "",
+      "createdAt": "2026-12-15T12:27:44.531Z",
+      "updatedAt": "2026-12-15T12:27:44.531Z"
     }
   ],
   "updates": [],
