@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastModified": "2026-12-24T15:31:06.953Z",
+  "lastModified": "2026-12-24T15:43:08.174Z",
   "settings": {
     "siteName": "Astralia Connect",
     "tagline": "ศูนย์รวมมอด อัพเดทโปรแกรม สารานุกรม และคลังความรู้ชุมชน",
@@ -330,7 +330,7 @@
               "fileName": "Astra-Mod-Loader-Setup-1.3.0.exe",
               "fileSizeBytes": 87052880,
               "sha256": "0924e68568ea9d493a7dd094873cac2bdb8024514c19a5f24b1728733b3b248d",
-              "url": ""
+              "url": "https://github.com/FyodorAndorov/Astralia-Connect/releases/tag/ModLoader"
             }
           ],
           "notes": "",
@@ -361,11 +361,11 @@
           "isLatest": false
         }
       ],
-      "downloadsCount": 1,
+      "downloadsCount": 3,
       "featured": true,
       "status": "published",
       "createdAt": "2026-12-14T17:30:24.038Z",
-      "updatedAt": "2026-12-24T15:31:06.953Z"
+      "updatedAt": "2026-12-24T15:43:08.174Z"
     }
   ]
 }
