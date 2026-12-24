@@ -31,6 +31,29 @@
     ],
     "versions": [
       {
+        "id": "pver-my1pxpw0-8afd9",
+        "version": "1.1.3",
+        "channel": "stable",
+        "title": "",
+        "summary": "",
+        "releaseDate": "2026-12-24",
+        "changelog": [],
+        "downloads": [
+          {
+            "id": "dl-my1pxpw1-toubt",
+            "platform": "Windows",
+            "label": "Windows (64-bit)",
+            "fileName": "Astra-Mod-Loader-Setup-1.3.0.exe",
+            "fileSizeBytes": 87052880,
+            "sha256": "0924e68568ea9d493a7dd094873cac2bdb8024514c19a5f24b1728733b3b248d",
+            "url": ""
+          }
+        ],
+        "notes": "",
+        "releaseUrl": "",
+        "isLatest": true
+      },
+      {
         "id": "pver-mxnt1k8l-cle6o",
         "version": "1.0.0",
         "channel": "stable",
@@ -51,13 +74,13 @@
         ],
         "notes": "",
         "releaseUrl": "",
-        "isLatest": true
+        "isLatest": false
       }
     ],
-    "downloadsCount": 0,
+    "downloadsCount": 1,
     "featured": true,
     "status": "published",
     "createdAt": "2026-12-14T17:30:24.038Z",
-    "updatedAt": "2026-12-14T21:49:31.555Z"
+    "updatedAt": "2026-12-24T15:31:06.953Z"
   }
 ]
